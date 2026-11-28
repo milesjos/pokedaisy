@@ -259,7 +259,9 @@ bool pd_ds_save_read(const uint8_t* file, size_t len, enum pd_ds_game game, stru
     out->badgeBits[1] = l->kanto ? g[l->trainer + 0x1F] : 0;
     for (int i = 0; i < 2; i++)
         for (int b = 0; b < 8; b++) out->badgeCount += (out->badgeBits[i] >> b) & 1;
-    out->playHours = out->playMinutes = out->playSeconds = -1;
+    out->playHours = u16(g, l->trainer + 0x22);
+    out->playMinutes = g[l->trainer + 0x24];
+    out->playSeconds = g[l->trainer + 0x25];
     uint32_t count = u32(g, l->party + 4);
     if (count > 6) return false;
     out->partyCount = (int) count;

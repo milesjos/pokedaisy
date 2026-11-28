@@ -10,6 +10,7 @@
 #include "pd_icon.h"
 #include "pd_library_internal.h"
 #include "pd_save_ds.h"
+#include "pd_tr.h"
 #include "pd_ui.h"
 
 void ui_hp_bar(struct pd_canvas* c, int x, int y, int barW, int hp, int maxHp); // pd_ui_widgets.c
@@ -94,7 +95,7 @@ bool lib_ds_open(struct pd_library* l, int game) {
 
 static const char* species_text(const struct pd_ds_mon* m, char* buf, size_t len) {
     const char* n = st->art && !m->egg ? pd_ds_species_name(&st->names, m->species) : "";
-    if (m->egg) snprintf(buf, len, "EGG");
+    if (m->egg) snprintf(buf, len, "%s", pd_tr("EGG"));
     else if (*n) snprintf(buf, len, "%s", n);
     else snprintf(buf, len, "#%d", m->species);
     return buf;
@@ -119,7 +120,7 @@ static const char* item_text(const struct pd_ds_mon* m, char* buf, size_t len) {
 
 // The name a place shows: the nickname, else the species'.
 static const char* mon_name(const struct pd_ds_mon* m, char* buf, size_t len) {
-    if (m->egg) snprintf(buf, len, "EGG");
+    if (m->egg) snprintf(buf, len, "%s", pd_tr("EGG"));
     else if (m->nickname[0]) snprintf(buf, len, "%s", m->nickname);
     else species_text(m, buf, len);
     return buf;
@@ -131,8 +132,10 @@ static const struct pd_ds_mon* party_mon(int i) {
 
 static const struct pd_ds_mon* box_mon(int i) {
     if (st->save != SAVE_OK || st->box >= st->data.boxCount || i < 0 || i >= PD_DS_BOX_SLOTS) return NULL;
-    const struct pd_ds_mon* m = &st->data.boxes[st->box].mons[i];
-    return m->empty ? NULL : m;
+    struct pd_ds_mon* m = &st->data.boxes[st->box].mons[i];
+    if (m->empty) return NULL;
+    if (!m->egg && !m->level && st->art) m->level = (uint8_t) pd_ds_level_from_exp(&st->names, m->species, m->exp);
+    return m;
 }
 
 // The Pokémon the cursor is on (PARTY, BOXES), NULL = none.
@@ -176,10 +179,10 @@ static void tab_bar(struct pd_library* c0, struct pd_canvas* c) {
     (void) c0;
     if (bw) lib_battery_box(c, PAGE_X + PAGE_W - bw, y, bw, TITLE_H);
     for (int i = 0; i < TABS; i++) {
-        int x = PAGE_X + i * (w + gap), tw = pd_text_width(NAMES[i]);
+        int x = PAGE_X + i * (w + gap), tw = pd_text_width(pd_tr(NAMES[i]));
         bool on = st->tab == i;
         pd_layered_two_tone(c, x, y, w, TITLE_H, 3, pd_cur->chip, pd_cur->chipCount, on ? pd_cur->tabSelectedFill : pd_cur->tabIdleFill, 0);
-        pd_text_fit(c, x + (w - tw > 8 ? (w - tw) / 2 : 4), pd_text_y(y, TITLE_H), w - 8, NAMES[i], on ? PD_VALUE : PD_LABEL,
+        pd_text_fit(c, x + (w - tw > 8 ? (w - tw) / 2 : 4), pd_text_y(y, TITLE_H), w - 8, pd_tr(NAMES[i]), on ? PD_VALUE : PD_LABEL,
                     on ? PD_VALUE_SHADOW : PD_LABEL_SHADOW);
         if (on) pd_fill(c, x + 6, y + TITLE_H - 5, w - 12, 2, PD_VALUE);
         lib_hit(x, y, w, TITLE_H, HIT_TAB + i);
@@ -187,7 +190,7 @@ static void tab_bar(struct pd_library* c0, struct pd_canvas* c) {
 }
 
 static const char* save_line(void) {
-    return st->save == SAVE_NONE ? "No save yet" : st->save == SAVE_BAD ? "Can't read this save" : NULL;
+    return st->save == SAVE_NONE ? pd_tr("No save yet") : st->save == SAVE_BAD ? pd_tr("Can't read this save") : NULL;
 }
 
 // A message in a window where a tab's body goes.
@@ -206,15 +209,17 @@ static void play_tab(struct pd_library* l, struct pd_canvas* c) {
     const char* line = save_line();
     char text[128];
     if (!line) {
-        snprintf(text, sizeof text, "%s  %d/6 in the party", st->data.trainer, st->data.partyCount);
+        char count[8];
+        snprintf(count, sizeof count, "%d", st->data.partyCount);
+        PD_TRF2(text, "{0}  {1}/6 in the party", st->data.trainer, count);
         line = text;
     }
     pd_text_fit(c, PAGE_X + f + 8, y + f + 28, PAGE_W - 2 * f - 16, line, st->save == SAVE_OK ? PD_LABEL : PD_MUTED,
                 st->save == SAVE_OK ? PD_LABEL_SHADOW : PD_MUTED_SHADOW);
-    if (!st->art) pd_text_fit(c, PAGE_X + f + 8, y + f + 46, PAGE_W - 2 * f - 16, "Can't read this cart's names", PD_MUTED, PD_MUTED_SHADOW);
+    if (!st->art) pd_text_fit(c, PAGE_X + f + 8, y + f + 46, PAGE_W - 2 * f - 16, pd_tr("Can't read this cart's names"), PD_MUTED, PD_MUTED_SHADOW);
     int bw = 150, bh = 34;
     lib_button(c, PAGE_X + (PAGE_W - bw) / 2, y + 76 + 18, bw, bh, "PLAY", l->pressedHit == HIT_BUTTON, HIT_BUTTON);
-    pd_text_fit(c, PAGE_X + 4, y + 76 + 18 + bh + 10, PAGE_W - 8, "Starts the game in TWiLight Menu++.", PD_MUTED, PD_ON_BACKDROP_SHADOW);
+    pd_text_fit(c, PAGE_X + 4, y + 76 + 18 + bh + 10, PAGE_W - 8, pd_tr("Starts the game in TWiLight Menu++."), PD_MUTED, PD_ON_BACKDROP_SHADOW);
 }
 
 // One party place: the icon, the name, its level and species, the HP bar with its numbers, the held item.
@@ -228,8 +233,8 @@ static void party_slot(struct pd_canvas* c, int i, int x, int y, int w, int h, b
     char name[PD_DS_NAME_BYTES], sp[40], line[64], item[40];
     int tx = x + 40, tw = w - 44;
     pd_text_fit(c, tx, y + 1, tw, mon_name(m, name, sizeof name), PD_LABEL, PD_LABEL_SHADOW);
-    if (m->egg) snprintf(line, sizeof line, "EGG");
-    else snprintf(line, sizeof line, "Lv%d %s", m->level, species_text(m, sp, sizeof sp));
+    if (m->egg) snprintf(line, sizeof line, "%s", pd_tr("EGG"));
+    else snprintf(line, sizeof line, "%s%d %s", pd_tr("Lv"), m->level, species_text(m, sp, sizeof sp));
     pd_text_fit(c, tx, y + 14, tw, line, PD_VALUE, PD_VALUE_SHADOW);
     if (!m->egg) {
         ui_hp_bar(c, tx, y + 29, tw - 18, m->hp, m->maxHp);
@@ -268,23 +273,27 @@ static void trainer_rows(struct pd_canvas* c, int x, int y, int w, int top) {
     int lx = x + 8, vx = lx + 84, ry = top;
     char text[64];
     pd_text_fit(c, lx, ry, w - 16, s->trainer, PD_VALUE, PD_VALUE_SHADOW);
-    snprintf(text, sizeof text, "IDNo. %05d", s->trainerId);
+    snprintf(text, sizeof text, "%s %05d", pd_tr("ID No."), s->trainerId);
     pd_text_right(c, x + w - 8, ry, text, PD_LABEL, PD_LABEL_SHADOW);
     ry += 24;
-    pd_text(c, lx, ry, "MONEY", PD_LABEL, PD_LABEL_SHADOW);
+    pd_text(c, lx, ry, pd_tr("MONEY"), PD_LABEL, PD_LABEL_SHADOW);
     snprintf(text, sizeof text, "$%u", (unsigned) s->money);
     pd_text_fit(c, vx, ry, x + w - 8 - vx, text, PD_VALUE, PD_VALUE_SHADOW);
     ry += 22;
+    pd_text(c, lx, ry, pd_tr("TIME"), PD_LABEL, PD_LABEL_SHADOW);
+    snprintf(text, sizeof text, "%d:%02d", s->playHours, s->playMinutes);
+    pd_text_fit(c, vx, ry, x + w - 8 - vx, text, PD_VALUE, PD_VALUE_SHADOW);
+    ry += 22;
     bool johto = s->game == PD_DS_HEARTGOLD || s->game == PD_DS_SOULSILVER;
-    pd_text(c, lx, ry, "BADGES", PD_LABEL, PD_LABEL_SHADOW);
+    pd_text(c, lx, ry, pd_tr("BADGES"), PD_LABEL, PD_LABEL_SHADOW);
     snprintf(text, sizeof text, "%d", s->badgeCount);
     pd_text_fit(c, vx, ry, x + w - 8 - vx, text, PD_VALUE, PD_VALUE_SHADOW);
     ry += 22;
-    pd_text(c, lx, ry + 1, johto ? "JOHTO" : "SINNOH", PD_MUTED, PD_MUTED_SHADOW);
+    pd_text(c, lx, ry + 1, pd_tr(johto ? "JOHTO" : "SINNOH"), PD_MUTED, PD_MUTED_SHADOW);
     pips(c, vx, ry + 1, s->badgeBits[0]);
     if (johto) {
         ry += 20;
-        pd_text(c, lx, ry + 1, "KANTO", PD_MUTED, PD_MUTED_SHADOW);
+        pd_text(c, lx, ry + 1, pd_tr("KANTO"), PD_MUTED, PD_MUTED_SHADOW);
         pips(c, vx, ry + 1, s->badgeBits[1]);
     }
     (void) y;
@@ -297,7 +306,7 @@ static void trainer_tab(struct pd_library* l, struct pd_canvas* c) {
         message(c, save_line(), NULL);
         return;
     }
-    int f = pd_list_box(c, PAGE_X, y, PAGE_W, 128);
+    int f = pd_list_box(c, PAGE_X, y, PAGE_W, 150);
     trainer_rows(c, PAGE_X + f, y, PAGE_W - 2 * f, y + f + 8);
 }
 
@@ -345,7 +354,7 @@ static void detail_view(struct pd_library* l, struct pd_canvas* c, const struct 
     int tx = x + 72, tw = PAGE_X + PAGE_W - f - 8 - tx;
     pd_text_fit(c, tx, y + f + 4, tw, mon_name(m, name, sizeof name), PD_VALUE, PD_VALUE_SHADOW);
     if (m->egg) line[0] = 0;
-    else if (m->level) snprintf(line, sizeof line, "Lv%d %s", m->level, species_text(m, sp, sizeof sp));
+    else if (m->level) snprintf(line, sizeof line, "%s%d %s", pd_tr("Lv"), m->level, species_text(m, sp, sizeof sp));
     else snprintf(line, sizeof line, "%s", species_text(m, sp, sizeof sp));
     pd_text_fit(c, tx, y + f + 20, tw, line, PD_LABEL, PD_LABEL_SHADOW);
     if (!m->egg && m->maxHp) {
@@ -354,14 +363,14 @@ static void detail_view(struct pd_library* l, struct pd_canvas* c, const struct 
         pd_text_fit(c, tx, y + f + 47, tw, line, PD_LABEL, PD_LABEL_SHADOW);
     }
     item_text(m, item, sizeof item);
-    snprintf(line, sizeof line, "ITEM  %s", item[0] ? item : "none");
+    snprintf(line, sizeof line, "%s  %s", pd_tr("ITEM"), item[0] ? item : pd_tr("NONE"));
     pd_text_fit(c, x, y + f + 72, PAGE_W - 2 * f - 16, line, item[0] ? PD_LABEL : PD_MUTED, item[0] ? PD_LABEL_SHADOW : PD_MUTED_SHADOW);
     int ry = y + f + 92;
     for (int i = 0; i < 4; i++, ry += 18) {
         if (!m->moves[i]) continue;
         char mv[48];
         pd_text_fit(c, x, ry, PAGE_W - 2 * f - 16 - 54, move_text(m->moves[i], mv, sizeof mv), PD_LABEL, PD_LABEL_SHADOW);
-        snprintf(line, sizeof line, "PP %d", m->pp[i]);
+        snprintf(line, sizeof line, "%s %d", pd_tr("PP"), m->pp[i]);
         pd_text_right(c, PAGE_X + PAGE_W - f - 8, ry, line, PD_VALUE, PD_VALUE_SHADOW);
     }
     lib_button(c, PAGE_X, LIB_H - LIB_M - BUTTON_H, PAGE_W, BUTTON_H, "BACK", l->pressedHit == HIT_DONE, HIT_DONE);
@@ -397,7 +406,7 @@ static void mon_top(struct pd_canvas* c, const struct pd_ds_mon* m) {
     int tx = ix + 76, tw = x + w - f - 8 - tx, ty = TOP_BODY_Y + f + 6;
     pd_text_fit(c, tx, ty, tw, mon_name(m, name, sizeof name), PD_VALUE, PD_VALUE_SHADOW);
     if (m->egg) line[0] = 0;
-    else if (m->level) snprintf(line, sizeof line, "Lv%d  %s", m->level, species_text(m, sp, sizeof sp));
+    else if (m->level) snprintf(line, sizeof line, "%s%d  %s", pd_tr("Lv"), m->level, species_text(m, sp, sizeof sp));
     else snprintf(line, sizeof line, "%s", species_text(m, sp, sizeof sp));
     pd_text_fit(c, tx, ty + 20, tw, line, PD_LABEL, PD_LABEL_SHADOW);
     if (!m->egg && m->maxHp) {
@@ -406,14 +415,14 @@ static void mon_top(struct pd_canvas* c, const struct pd_ds_mon* m) {
         pd_text(c, tx + 98, ty + 38, line, PD_LABEL, PD_LABEL_SHADOW);
     }
     item_text(m, item, sizeof item);
-    snprintf(line, sizeof line, "ITEM  %s", item[0] ? item : "none");
+    snprintf(line, sizeof line, "%s  %s", pd_tr("ITEM"), item[0] ? item : pd_tr("NONE"));
     pd_text_fit(c, tx, ty + 60, tw, line, item[0] ? PD_LABEL : PD_MUTED, item[0] ? PD_LABEL_SHADOW : PD_MUTED_SHADOW);
     int ry = iy + 76;
     for (int i = 0; i < 4; i++, ry += 19) {
         if (!m->moves[i]) continue;
         char mv[48];
         pd_text_fit(c, ix, ry, 190, move_text(m->moves[i], mv, sizeof mv), PD_LABEL, PD_LABEL_SHADOW);
-        snprintf(line, sizeof line, "PP %d", m->pp[i]);
+        snprintf(line, sizeof line, "%s %d", pd_tr("PP"), m->pp[i]);
         pd_text(c, ix + 200, ry, line, PD_VALUE, PD_VALUE_SHADOW);
     }
 }
@@ -426,19 +435,19 @@ static void play_top(struct pd_library* l, struct pd_canvas* c) {
     const char* line = save_line();
     if (line) {
         pd_text_fit(c, lx, y, w - 2 * f - 16, line, PD_LABEL, PD_LABEL_SHADOW);
-        pd_text_fit(c, lx, y + 20, w - 2 * f - 16, st->save == SAVE_NONE ? "Play it once and save in the game." : "PLAY still starts it.",
+        pd_text_fit(c, lx, y + 20, w - 2 * f - 16, st->save == SAVE_NONE ? pd_tr("Play it once and save in the game.") : pd_tr("PLAY still starts it."),
                     PD_MUTED, PD_MUTED_SHADOW);
         return;
     }
     char text[48];
-    pd_text(c, lx, y, "PLAYER", PD_LABEL, PD_LABEL_SHADOW);
+    pd_text(c, lx, y, pd_tr("PLAYER"), PD_LABEL, PD_LABEL_SHADOW);
     pd_text_fit(c, lx + 92, y, w - 2 * f - 108, st->data.trainer, PD_VALUE, PD_VALUE_SHADOW);
     y += 20;
-    pd_text(c, lx, y, "MONEY", PD_LABEL, PD_LABEL_SHADOW);
+    pd_text(c, lx, y, pd_tr("MONEY"), PD_LABEL, PD_LABEL_SHADOW);
     snprintf(text, sizeof text, "$%u", (unsigned) st->data.money);
     pd_text_fit(c, lx + 92, y, w - 2 * f - 108, text, PD_VALUE, PD_VALUE_SHADOW);
     y += 20;
-    pd_text(c, lx, y, "BADGES", PD_LABEL, PD_LABEL_SHADOW);
+    pd_text(c, lx, y, pd_tr("BADGES"), PD_LABEL, PD_LABEL_SHADOW);
     snprintf(text, sizeof text, "%d", st->data.badgeCount);
     pd_text_fit(c, lx + 92, y, w - 2 * f - 108, text, PD_VALUE, PD_VALUE_SHADOW);
     y += 26;
@@ -451,8 +460,8 @@ static void play_top(struct pd_library* l, struct pd_canvas* c) {
             continue;
         }
         draw_mon(c, i, m, cx + (cell - 32) / 2, cy, 1);
-        if (m->egg) snprintf(text, sizeof text, "EGG");
-        else snprintf(text, sizeof text, "Lv%d", m->level);
+        if (m->egg) snprintf(text, sizeof text, "%s", pd_tr("EGG"));
+        else snprintf(text, sizeof text, "%s%d", pd_tr("Lv"), m->level);
         pd_text(c, cx + (cell - pd_text_width(text)) / 2, cy + 33, text, PD_LABEL, PD_LABEL_SHADOW);
     }
     (void) g;
@@ -469,7 +478,7 @@ void lib_ds_draw_top(struct pd_library* l, struct pd_canvas* c) {
     else if (st->tab == TAB_PLAY || st->tab == TAB_TRAINER || st->save != SAVE_OK) play_top(l, c);
     else {
         int f = pd_list_box(c, TOP_M, TOP_BODY_Y, TOP_W - 2 * TOP_M, TOP_BODY_END - TOP_BODY_Y);
-        pd_text(c, TOP_M + f + 8, TOP_BODY_Y + f + 8, "An empty place.", PD_MUTED, PD_MUTED_SHADOW);
+        pd_text(c, TOP_M + f + 8, TOP_BODY_Y + f + 8, pd_tr("An empty place."), PD_MUTED, PD_MUTED_SHADOW);
     }
     const char* hint = st->save != SAVE_OK && st->tab != TAB_PLAY ? "SELECT: TABS   B: BACK"
                        : st->tab == TAB_PLAY ? "A: PLAY   SELECT: TABS   B: BACK"

@@ -57,7 +57,30 @@ static void write_icon(const char* dir, const char* tag, const uint32_t* argb) {
     free(px);
 }
 
+static void level_unit_check(void) {
+    struct pd_ds_art* a = calloc(1, sizeof *a);
+    memset(a->growth, 0xFF, sizeof a->growth);
+    a->personalOk = true;
+    a->growth[25] = 0;
+    a->growth[1] = 3;
+    a->growth[2] = 5;
+    CHECK(pd_ds_level_from_exp(a, 25, 0) == 1, "level 1 at 0 exp");
+    CHECK(pd_ds_level_from_exp(a, 25, 1000) == 10, "medium fast 1000 = Lv10");
+    CHECK(pd_ds_level_from_exp(a, 25, 999) == 9, "medium fast 999 = Lv9");
+    CHECK(pd_ds_level_from_exp(a, 25, 1000000) == 100, "medium fast 1000000 = Lv100");
+    CHECK(pd_ds_level_from_exp(a, 25, 4000000000u) == 100, "capped at 100");
+    CHECK(pd_ds_level_from_exp(a, 1, 1059860) == 100, "medium slow Lv100");
+    CHECK(pd_ds_level_from_exp(a, 1, 1059859) == 99, "medium slow just under Lv100");
+    CHECK(pd_ds_level_from_exp(a, 2, 1250000) == 100, "slow Lv100");
+    CHECK(pd_ds_level_from_exp(a, 2, 1249999) == 99, "slow just under Lv100");
+    a->personalOk = false;
+    a->growth[25] = 0xFF;
+    CHECK(pd_ds_level_from_exp(a, 3, 1000) == 0, "no personal data = unknown");
+    free(a);
+}
+
 int main(void) {
+    level_unit_check();
     const char* rom = getenv("PD_DS_ROM");
     if (!rom || !*rom) {
         printf("skipped (no PD_DS_ROM)\n");
@@ -105,6 +128,10 @@ int main(void) {
     CHECK(!strcasecmp(pd_ds_item_name(a, 1), "MASTER BALL"), "item 1");
     CHECK(!strcasecmp(pd_ds_item_name(a, 17), "POTION"), "item 17");
 
+    CHECK(pd_ds_growth(a, 25) == 0 && pd_ds_growth(a, 143) == 5 && pd_ds_growth(a, 94) == 3 && pd_ds_growth(a, 1) == 3,
+          "growth rates %d %d %d %d", pd_ds_growth(a, 25), pd_ds_growth(a, 143), pd_ds_growth(a, 94), pd_ds_growth(a, 1));
+    CHECK(pd_ds_growth(a, 0) == -1 && pd_ds_growth(a, 494) == -1, "growth out of range");
+
     double t1 = now();
     uint32_t icon[PD_DS_ICON * PD_DS_ICON];
     const char* dir = getenv("PD_DS_ICONS");
@@ -143,11 +170,26 @@ int main(void) {
                     if (m->moves[k]) printf(" %s", pd_ds_move_name(a, m->moves[k]));
                 printf("\n");
                 CHECK(pd_ds_icon(a, m->species, m->egg, icon), "party icon %d", i);
+                if (!m->egg) {
+                    int lv = pd_ds_level_from_exp(a, m->species, m->exp);
+                    printf("    exp %u growth %d -> Lv%d\n", m->exp, pd_ds_growth(a, m->species), lv);
+                    CHECK(lv == m->level, "party %d: level from EXP %d, saved %d", i, lv, m->level);
+                }
             }
         } else {
             printf("save not read\n");
             fails++;
         }
+        for (int b = 0; b < s->boxCount; b++)
+            for (int k = 0; k < PD_DS_BOX_SLOTS; k++) {
+                const struct pd_ds_mon* m = &s->boxes[b].mons[k];
+                if (m->empty || m->egg) continue;
+                int lv = pd_ds_level_from_exp(a, m->species, m->exp);
+                CHECK(lv >= 1 && lv <= 100, "box %d slot %d level %d", b + 1, k + 1, lv);
+                for (int i = 0; i < s->partyCount; i++)
+                    if (s->party[i].personality == m->personality)
+                        CHECK(lv == s->party[i].level, "box %d slot %d: Lv%d from EXP, its party twin is Lv%d", b + 1, k + 1, lv, s->party[i].level);
+            }
         free(buf);
         free(s);
     }
