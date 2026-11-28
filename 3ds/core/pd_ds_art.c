@@ -3,21 +3,25 @@
 #include <string.h>
 
 #include "pd_ds_art_tables.h"
+#include "pd_experience.h"
 
 #define EGG 494
 #define ICON_BASE 7
 
 bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd_ds_game game) {
     memset(a, 0, sizeof *a);
+    memset(a->growth, 0xFF, sizeof a->growth);
     for (int i = 0; i < PD_DS_ICON_CACHE; i++) a->cache[i].key = -1;
     if (!pd_nds_open(&a->nds, read, ctx)) return false;
     a->game = game;
     const char* iconPath;
     const char* msgPath;
+    const char* personalPath;
     switch (game) {
     case PD_DS_HEARTGOLD:
     case PD_DS_SOULSILVER:
         msgPath = "/a/0/2/7";
+        personalPath = "/a/0/0/2";
         iconPath = "/a/0/2/0";
         a->bankSpecies = 237;
         a->bankMoves = 750;
@@ -26,6 +30,7 @@ bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd
         break;
     case PD_DS_PLATINUM:
         msgPath = "/msgdata/pl_msg.narc";
+        personalPath = "/poketool/personal/pl_personal.narc";
         iconPath = "/poketool/icongra/pl_poke_icon.narc";
         a->bankSpecies = 412;
         a->bankMoves = 647;
@@ -35,6 +40,7 @@ bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd
     case PD_DS_DIAMOND:
     case PD_DS_PEARL:
         msgPath = "/msgdata/msg.narc";
+        personalPath = "/poketool/personal/personal.narc";
         iconPath = "/poketool/icongra/poke_icon.narc";
         a->bankSpecies = 362;
         a->bankMoves = 588;
@@ -45,6 +51,8 @@ bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd
         return false;
     }
     if (!pd_narc_open(&a->msg, &a->nds, msgPath) || !pd_narc_open(&a->icons, &a->nds, iconPath)) return false;
+
+    a->personalOk = pd_narc_open(&a->personal, &a->nds, personalPath);
 
     // Member 0 is the NCLR: TTLP's 16-colour BGR555 rows.
     uint32_t off, len;
@@ -124,4 +132,24 @@ bool pd_ds_icon(struct pd_ds_art* a, int species, bool egg, uint32_t* out) {
     s->key = n;
     memcpy(out, s->px, sizeof s->px);
     return true;
+}
+
+int pd_ds_growth(struct pd_ds_art* a, int species) {
+    if (!a->personalOk || species < 1 || species > PD_DS_SPECIES_MAX) return -1;
+    if (a->growth[species] == 0xFF) {
+        uint32_t off, len;
+        uint8_t g;
+        if (!pd_narc_member(&a->personal, (uint32_t) species, &off, &len) || len < 0x14 || a->nds.read(a->nds.ctx, off + 0x13, &g, 1) != 1 || g > 5)
+            return -1;
+        a->growth[species] = g;
+    }
+    return a->growth[species];
+}
+
+int pd_ds_level_from_exp(struct pd_ds_art* a, int species, uint32_t exp) {
+    int g = pd_ds_growth(a, species);
+    if (g < 0) return 0;
+    int level = 1;
+    while (level < 100 && exp >= pd_experience_tables[g][level + 1]) level++;
+    return level;
 }

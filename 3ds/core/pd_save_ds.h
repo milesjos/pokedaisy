@@ -7,7 +7,7 @@
 // - A Pokemon record is 136 bytes: personality, flags, checksum, four 32-byte blocks shuffled by the personality and
 //   XORed with the games' LCG stream seeded by the checksum. A party slot adds 100 bytes (level, HP, stats) XORed with
 //   the stream seeded by the personality.
-// - Box Pokemon have no level in the file (it comes from the cart's growth rates): level stays 0 there.
+// - Box Pokemon have no level in the file: pd_ds_box_level gives it from the EXP and the cart's growth rate.
 #ifndef PD_SAVE_DS_H
 #define PD_SAVE_DS_H
 
@@ -42,7 +42,7 @@ struct pd_ds_mon {
     uint16_t otId;
     uint16_t otSecret;
     uint32_t exp;
-    uint8_t level; // party only: 0 for a box Pokemon
+    uint8_t level; // party: read; box: 0 until pd_ds_box_level
     uint16_t hp, maxHp; // party only
     char nickname[PD_DS_NAME_BYTES];
 };
@@ -63,7 +63,7 @@ struct pd_ds_save {
     uint32_t money;
     uint8_t badgeBits[2]; // [0] Johto (HG / SS) or Sinnoh, [1] Kanto (HG / SS only)
     int badgeCount;
-    int playHours, playMinutes, playSeconds; // -1: not located in the save yet
+    int playHours, playMinutes, playSeconds; // trainer block +0x22 u16, +0x24, +0x25 (PKHeX SAV4)
     int partyCount;
     struct pd_ds_mon party[6];
     int boxCount, currentBox;

@@ -286,7 +286,6 @@ static void ds_shots(const struct pd_library_host* host) {
     keys(PD_LIB_SELECT);
     shot("ds-boxes");
     keys(PD_LIB_RIGHT);
-    keys(PD_LIB_DOWN);
     shot("ds-boxes-cursor");
     keys(PD_LIB_A);
     shot("ds-box-detail");

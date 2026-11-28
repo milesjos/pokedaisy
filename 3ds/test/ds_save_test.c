@@ -93,6 +93,35 @@ static void unit_checks(void) {
     free(s);
 }
 
+static void put32(uint8_t* b, size_t o, uint32_t v) {
+    put16(b, o, v & 0xFFFF);
+    put16(b, o + 2, v >> 16);
+}
+
+static void hgss_footer(uint8_t* f, size_t off, uint32_t size, int slot) {
+    size_t o = off + size - 16;
+    put32(f, o, 7);
+    put32(f, o + 4, size);
+    put32(f, o + 8, 0x20060623u);
+    put16(f, o + 12, slot);
+    put16(f, o + 14, pd_ds_crc16(f + off, size - 16));
+}
+
+static void play_time_check(void) {
+    uint8_t* f = calloc(1, PD_DS_SAVE_SIZE);
+    struct pd_ds_save* s = calloc(1, sizeof *s);
+    put16(f, 0x64 + 0x22, 1234);
+    f[0x64 + 0x24] = 56;
+    f[0x64 + 0x25] = 7;
+    hgss_footer(f, 0, 0xF628, 0);
+    hgss_footer(f, 0xF700, 0x12310, 1);
+    CHECK(pd_ds_save_read(f, PD_DS_SAVE_SIZE, PD_DS_HEARTGOLD, s), "synthetic HG save reads");
+    CHECK(s->playHours == 1234 && s->playMinutes == 56 && s->playSeconds == 7, "play time %d:%d:%d", s->playHours, s->playMinutes,
+          s->playSeconds);
+    free(f);
+    free(s);
+}
+
 static void real_save(const char* path, const char* code) {
     FILE* f = fopen(path, "rb");
     if (!f) {
@@ -113,6 +142,13 @@ static void real_save(const char* path, const char* code) {
     printf("trainer %s  id %u/%u  gender %d  money %u  badges %d (%02X %02X)\n", s->trainer, s->trainerId, s->secretId,
            s->gender, s->money, s->badgeCount, s->badgeBits[0], s->badgeBits[1]);
     CHECK(s->generalOk && s->pcOk, "blocks valid");
+    printf("play time %d:%02d:%02d\n", s->playHours, s->playMinutes, s->playSeconds);
+    CHECK(s->playHours >= 0 && s->playHours < 1000 && s->playMinutes >= 0 && s->playMinutes < 60 && s->playSeconds >= 0 && s->playSeconds < 60,
+          "play time plausible");
+    const char* want = getenv("PD_DS_PLAYTIME");
+    int wh, wm, ws;
+    if (want && sscanf(want, "%d:%d:%d", &wh, &wm, &ws) == 3)
+        CHECK(s->playHours == wh && s->playMinutes == wm && s->playSeconds == ws, "play time is %s", want);
     CHECK(s->partyCount >= 1 && s->partyCount <= 6, "party count %d", s->partyCount);
     for (int i = 0; i < s->partyCount; i++) {
         const struct pd_ds_mon* m = &s->party[i];
@@ -147,6 +183,7 @@ static void real_save(const char* path, const char* code) {
 
 int main(void) {
     unit_checks();
+    play_time_check();
     const char* path = getenv("PD_DS_SAVE");
     const char* code = getenv("PD_DS_GAME");
     if (path && *path) real_save(path, code && *code ? code : "IPKE");

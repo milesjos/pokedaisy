@@ -31,12 +31,22 @@ struct pd_ds_art {
     bool loaded[3];
     struct pd_ds_icon_slot cache[PD_DS_ICON_CACHE];
     int cacheNext;
+    struct pd_narc personal;
+    bool personalOk;
+    uint8_t growth[PD_DS_SPECIES_MAX + 1]; // per species: the growth rate (0..5), 0xFF = not read yet
 };
 
 // Finds the archives (reads a few KB). False for a cart this doesn't know. Header code from the cart; the game picks
 // the files (SoulSilver = HeartGold's).
 bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd_ds_game game);
 void pd_ds_art_close(struct pd_ds_art* a);
+
+// The species' growth rate (the personal record's byte 0x13: 0 medium fast, 1 erratic, 2 fluctuating, 3 medium slow, 4 fast,
+// 5 slow), -1 when the cart's personal data can't be read. One small read the first time per species.
+int pd_ds_growth(struct pd_ds_art* a, int species);
+
+// A box Pokemon's level from its EXP and the species' growth rate (the same curves as Gen 3's); 0 when unknown.
+int pd_ds_level_from_exp(struct pd_ds_art* a, int species, uint32_t exp);
 
 // UTF-8, the cart's own casing; "" when the id has no line. Species 1..493 national, 494 = the egg's line if any.
 const char* pd_ds_species_name(struct pd_ds_art* a, int species);
