@@ -224,7 +224,8 @@ static void game_top(struct pd_library* l, struct pd_canvas* c) {
     // X: the game's GBA CORE (pd_library.c's R_CORE), its pick when it isn't AUTO.
     char hint[96];
     const char* coreHint = g->core ? pd_core_name(g->core) : "CORE";
-    if (l->pickRow >= 0) snprintf(hint, sizeof hint, "A: PICK   B: BACK");
+    if (l->notice[0]) snprintf(hint, sizeof hint, "%s", l->notice);
+    else if (l->pickRow >= 0) snprintf(hint, sizeof hint, "A: PICK   B: BACK");
     else if (g->console != PD_CONSOLE_GBA) snprintf(hint, sizeof hint, "A: PLAY   L R: VIEWS   SELECT: PAGES   START: CLOSE");
     else if (g->supported) snprintf(hint, sizeof hint, pd_tr("A: PLAY   X: %s   L R: VIEWS   SELECT: PAGES"), coreHint);
     else snprintf(hint, sizeof hint, pd_tr("A: PLAY (no companion for it yet)   X: %s"), coreHint);
@@ -273,7 +274,10 @@ void pd_library_draw_top(struct pd_library* l, struct pd_canvas* c) {
     pd_font_set(NULL, 0); // the library's own font (a Game Boy game leaves its own installed)
     pd_font_size_set(1); // the small pixel font, as in the companion
     switch (l->page) {
-    case PD_PAGE_GAMES: game_top(l, c); break;
+    case PD_PAGE_GAMES:
+        if (lib_ds_active(l)) lib_ds_draw_top(l, c);
+        else game_top(l, c);
+        break;
     case PD_PAGE_SETTINGS: settings_top(l, c); break;
     default:
         pd_look_apply(NULL, l->settings);
