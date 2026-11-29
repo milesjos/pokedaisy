@@ -6,8 +6,8 @@ import kotlinx.atomicfu.locks.synchronized
 
 /**
  * AREA maps: the map the player is in (a cave, a building, or outdoors a town or a route) drawn whole from the ROM, with
- * the area's other floors - the maps joined to it by warps that share its map section and aren't outdoors (Mt. Moon's 1F /
- * B1F / B2F, Silph Co.'s eleven floors, a two-storey house). An outdoor map is an area of its own, one floor.
+ * the area's other floors, which are the maps joined to it by warps that share its map section and aren't outdoors (Mt.
+ * Moon's 1F / B1F / B2F, Silph Co.'s eleven floors, a two-storey house). An outdoor map is an area of its own, one floor.
  * Nothing is bundled and nothing game-specific is coded here: a ROM needs only its [AreaMapTables] row
  * (gamedata/gen3/area_maps.toml by CRC32, written by scripts/gen_area_maps.py --scan), so the 3DS / Linux companion can
  * draw the same maps from the same data. Tiles are raw, LZ77 or smol (pokeemerald-expansion's); a map grid raw or LZ77
@@ -368,8 +368,8 @@ object AreaMap {
         return (0xFF shl 24) or (((r shl 3) or (r shr 2)) shl 16) or (((g shl 3) or (g shr 2)) shl 8) or ((b shl 3) or (b shr 2))
     }
 
-    private fun inRom(a: Long) = a in 0x08000000L until 0x0A000000L
-    private fun u32(b: ByteArray, o: Int): Long =
+    internal fun inRom(a: Long) = a in 0x08000000L until 0x0A000000L
+    internal fun u32(b: ByteArray, o: Int): Long =
         (b[o].toLong() and 0xFF) or ((b[o + 1].toLong() and 0xFF) shl 8) or ((b[o + 2].toLong() and 0xFF) shl 16) or ((b[o + 3].toLong() and 0xFF) shl 24)
     private fun u32(read: (Long, Int) -> ByteArray, a: Long) = u32(read(a, 4), 0)
 
@@ -383,6 +383,8 @@ object AreaMap {
     internal const val ROOF = 127
     private const val MAX_SIDE = 512
     private const val MAX_WARPS = 64
+    internal const val MAX_OBJECTS = 64
+    internal const val MAX_BG_EVENTS = 64
     private const val MAX_MAPS = 64
     internal const val SCREEN_W = 15
     internal const val SCREEN_H = 10
@@ -414,6 +416,14 @@ data class AreaMapTables(
     /** The numbers for a layout whose byte +0x18 isn't 0 (Heart and Soul's FireRed-style layouts among its Emerald ones);
      * null = every layout uses the ones above. */
     val alt: Numbers? = null,
+    /** The script an item ball's object event runs in Emerald-style ROMs (the scan's pick: the shared one whose objects have
+     * a flag and an item in the u16 at +0xE); 0 = none, only classic balls (the script spells the item out) show. */
+    val itemBallScript: Long = 0,
+    /** The event flag a hidden item's id counts up from (FireRed's and Emerald's own start); -1 = unknown, the items still
+     * show but are never greyed. */
+    val hiddenFlagBase: Int = -1,
+    /** A hidden item's id is a u16 at +10 of its background event (Emerald), not a u8 (FireRed). */
+    val hiddenIdWide: Boolean = false,
 ) {
     /** Where secondary tiles and metatiles start, and the palettes the primary loads. */
     data class Numbers(val tiles: Int, val metatiles: Int, val palettes: Int)
@@ -443,6 +453,8 @@ object AreaMaps {
     private val images = LinkedHashMap<AreaMap.MapId, Optional<RomArt.Image>>()
     /** The HUD minimap's pictures ([AreaMap.shrink], a sixteenth of the size), as many. */
     private val minis = LinkedHashMap<AreaMap.MapId, Optional<RomArt.Image>>()
+    /** The item balls and hidden items by map ([AreaMarkers.read]), read once per map; as many kept as pictures. */
+    private val markerCache = LinkedHashMap<AreaMap.MapId, List<AreaMarkers.Marker>>()
     private const val KEEP_IMAGES = 16
 
     private class Optional<T>(val value: T?)
@@ -459,6 +471,7 @@ object AreaMaps {
                 areas.clear()
                 images.clear()
                 minis.clear()
+                markerCache.clear()
             }
             return t.takeIf { ok }
         }
@@ -467,6 +480,21 @@ object AreaMaps {
     fun cachedArea(id: AreaMap.MapId): AreaMap.Area? = areas[id]?.value
     fun cachedImage(id: AreaMap.MapId): RomArt.Image? = synchronized(lock) { images[id]?.value }
     fun cachedMiniImage(id: AreaMap.MapId): RomArt.Image? = synchronized(lock) { minis[id]?.value }
+
+    /** The markers of map [id] once [markers] has read them; empty before (never reads). */
+    fun cachedMarkers(id: AreaMap.MapId): List<AreaMarkers.Marker> = synchronized(lock) { markerCache[id] } ?: emptyList()
+
+    /** The item balls and hidden items of map [id] (none for a ROM without AREA map tables, or a map that won't read). */
+    fun markers(id: AreaMap.MapId): List<AreaMarkers.Marker> {
+        synchronized(lock) { markerCache[id]?.let { return it } }
+        val t = tables() ?: return emptyList()
+        val list = AreaMarkers.read(t, id, read)
+        synchronized(lock) {
+            markerCache[id] = list
+            while (markerCache.size > KEEP_IMAGES) markerCache.remove(markerCache.keys.first())
+        }
+        return list
+    }
 
     /** The area [id] is in, or null (no tables, or the map can't be read). Every map of it gets the same answer from then on. */
     fun area(id: AreaMap.MapId): AreaMap.Area? {
@@ -514,7 +542,7 @@ object AreaMaps {
 
     /** [PokedexSource.romChanged]. */
     fun romChanged() {
-        synchronized(lock) { checked = null; ok = false; areas.clear(); images.clear(); minis.clear() }
+        synchronized(lock) { checked = null; ok = false; areas.clear(); images.clear(); minis.clear(); markerCache.clear() }
         Gen2AreaMap.romChanged()
         Gen1AreaMap.romChanged()
     }
