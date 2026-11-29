@@ -2818,7 +2818,7 @@ ZOOM's steps are whole Game Boy pixels: 7.5 -> 6 / 5 / 4 / 3 on 1080 rows). Addr
 
 ## AREA maps (`AreaMap.kt`, `AreaMapView.kt`)
 
-A cave or building's own map on the MAP tab and the HUD's minimap, with its floors: every GBA ROM with a row in
+A cave or building's own map on the MAP tab and the HUD's minimap, with its floors, and a town's or route's own map outdoors: every GBA ROM with a row in
 `gamedata/gen3/area_maps.toml` (retail in every language and most hacks; docs/ROM_FEATURES.md's Area map column). Nothing
 bundled, nothing coded per game: the map is drawn from the ROM the way the game builds it, from a row per ROM by its CRC32
 (the activity sets `activeAreaMapCrc` to the CRC EXPAND looks up by, so a randomized retail cart uses retail's row). A row
@@ -2842,13 +2842,18 @@ wrong (Team Rocket Edition 2026) or is blocked; the file ends with every ROM lef
 
 What it reads, in every Gen 3 engine (the recipe for the 3DS / Linux C companion):
 
+- Outdoors: a start map whose type is outdoors (mapType +0x17 of 1, 2, 3, 5, 6, or 0 for the hacks that use it) is one floor,
+  the map itself with no label (`Area.outdoor`), whatever its size. `AreaMap.OUTDOOR_AREAS` is the one switch: set it to
+  false and a town or a route keeps the region map alone. Like a Game Boy town or route it opens on the region map under
+  SETTINGS > MAP OPENS ON's AUTO (`opensOn`), on the AREA map under AREA MAP.
 - The area: from the player's map (SaveBlock1's location, which the companion has anyway), breadth first over MapEvents'
   warps (+1 count, +8 list of 8-byte `{x, y, elevation, warpId, mapNum, mapGroup}`; group 0x7F = dynamic, skipped), keeping
   maps that share the start's map section (MapHeader +0x14) and aren't outdoors (mapType +0x17 not 1, 2, 3, 5, 6). An elevator
   leads nowhere (dynamic warps), so from one the floors are found the other way: the group's maps whose warps lead in.
 - The floors: numbered ones (floor byte != 0) lowest first, 127 = `RF`; unnumbered ones by map id (the decomps list a place's
   maps in the game's order), numbered 1, 2, 3; in a numbered building an unnumbered room only when the player is in it.
-  Shown when there's more than one map or it's bigger than 15 x 10 metatiles.
+  Shown when it's outdoors (a town or a route), or one of its floors is large (`Floor.large`: 30 metatiles across or 20 down,
+  or more than 450 in all); a small building keeps the region map.
 - The picture: MapLayout (+0 width, +4 height, +0xC grid of u16 - raw, or LZ77 when its header says so with exactly
   width x height x 2 bytes: Monomyth's indoor maps - +0x10 / +0x14 tilesets); Tileset (+0 compressed, +4 tiles
   raw, LZ77 or smol - pokeemerald-expansion's, `Smol.kt` / the 3DS core's `pd_smol.h` - +8 palettes, +0xC metatiles of 8

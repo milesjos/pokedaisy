@@ -5,12 +5,13 @@ import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
 /**
- * AREA maps: the map the player is in (a cave, a building) drawn whole from the ROM, with the area's other floors - the
- * maps joined to it by warps that share its map section and aren't outdoors (Mt. Moon's 1F / B1F / B2F, Silph Co.'s
- * eleven floors, a two-storey house). Nothing is bundled and nothing game-specific is coded here: a ROM needs only its
- * [AreaMapTables] row (gamedata/gen3/area_maps.toml by CRC32, written by scripts/gen_area_maps.py --scan), so the 3DS /
- * Linux companion can draw the same maps from the same data. Tiles are raw, LZ77 or smol (pokeemerald-expansion's); a map
- * grid raw or LZ77 (Monomyth's indoor maps).
+ * AREA maps: the map the player is in (a cave, a building, or outdoors a town or a route) drawn whole from the ROM, with
+ * the area's other floors - the maps joined to it by warps that share its map section and aren't outdoors (Mt. Moon's 1F /
+ * B1F / B2F, Silph Co.'s eleven floors, a two-storey house). An outdoor map is an area of its own, one floor.
+ * Nothing is bundled and nothing game-specific is coded here: a ROM needs only its [AreaMapTables] row
+ * (gamedata/gen3/area_maps.toml by CRC32, written by scripts/gen_area_maps.py --scan), so the 3DS / Linux companion can
+ * draw the same maps from the same data. Tiles are raw, LZ77 or smol (pokeemerald-expansion's); a map grid raw or LZ77
+ * (Monomyth's indoor maps).
  *
  * Every Gen 3 game keeps a map the same way: gMapGroups -> MapHeader (+0 layout, +4 events, +0x14 section, +0x17 type),
  * MapLayout (+0 width, +4 height, +0xC grid of u16 metatile ids, +0x10 / +0x14 primary / secondary tileset), Tileset (+0
@@ -44,12 +45,12 @@ object AreaMap {
     }
 
     /** The maps of the area around [here], in the order their chips go (lowest floor first). [outdoor]: a town or a
-     * route (the Game Boy games': one floor, the map with its neighbours round it). */
+     * route, one floor (a GBA game's: the map itself, no label; a Game Boy game's: the map with its neighbours round it). */
     class Area(val here: MapId, val mapsec: Int, val floors: List<Floor>, val outdoor: Boolean = false) {
         fun indexOf(id: MapId) = floors.indexOfFirst { it.id == id }
 
-        /** Worth a map of its own: one of its floors is [Floor.large], or it's outdoors. A Pokémon Center, a mart, a house
-         * or a department store keeps the region map, however many floors it has. */
+        /** Worth a map of its own: it's [outdoor] (a town of one screen too), or one of its floors is [Floor.large]. A
+         * Pokémon Center, a mart, a house or a department store keeps the region map, however many floors it has. */
         val worthShowing: Boolean
             get() = outdoor || floors.any { it.large }
 
@@ -172,10 +173,13 @@ object AreaMap {
         MapInfo(id, h, layout, w, hh, mapsec, hb[if (t.mapSecWide) 0x18 else 0x17].toInt() and 0xFF, floor, warps)
     }.getOrNull()
 
-    /** The area around [here]; null outdoors (a town, a route, the sea) or where the map can't be read. */
+    /** The area around [here]: outdoors (a town, a route, the sea) the map itself as one floor, when [OUTDOOR_AREAS] is on;
+     * null where the map can't be read. */
     fun area(t: AreaMapTables, here: MapId, read: (Long, Int) -> ByteArray): Area? {
         val start = info(t, here, read) ?: return null
-        if (start.type in OUTDOOR) return null
+        if (start.type in OUTDOOR) {
+            return if (OUTDOOR_AREAS) Area(here, start.mapsec, listOf(Floor(here, start.width, start.height, null, "")), outdoor = true) else null
+        }
         val found = LinkedHashMap<MapId, MapInfo>()
         val queue = ArrayDeque<MapId>().apply { add(here) }
         fun walk() {
@@ -372,6 +376,9 @@ object AreaMap {
     /** MapHeader.mapType: town, city, route, underwater, ocean route - the region map's places; and none (0), which the
      * expansion hacks give some of theirs (Wishes of Tomorrow's towns). */
     private val OUTDOOR = setOf(0, 1, 2, 3, 5, 6)
+
+    /** The one switch for outdoor AREA maps: off, a town or a route keeps the region map alone, as it did before. */
+    const val OUTDOOR_AREAS = true
     private const val DYNAMIC = 0x7F
     internal const val ROOF = 127
     private const val MAX_SIDE = 512
@@ -461,7 +468,7 @@ object AreaMaps {
     fun cachedImage(id: AreaMap.MapId): RomArt.Image? = synchronized(lock) { images[id]?.value }
     fun cachedMiniImage(id: AreaMap.MapId): RomArt.Image? = synchronized(lock) { minis[id]?.value }
 
-    /** The area [id] is in, or null (outdoors, no tables). Every map of it gets the same answer from then on. */
+    /** The area [id] is in, or null (no tables, or the map can't be read). Every map of it gets the same answer from then on. */
     fun area(id: AreaMap.MapId): AreaMap.Area? {
         areas[id]?.let { return it.value }
         val g = Gen2AreaMap.tables()

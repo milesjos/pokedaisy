@@ -4,7 +4,6 @@ import com.pokedaisy.app.companion.data.AreaMap.MapId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -77,7 +76,9 @@ class AreaMapTest {
         assertEquals(listOf("B4F", "B3F", "B2F", "B1F"), labels(t, r, 1, 44))             // the Rocket Hideout, from B3F
         assertEquals(listOf("1F", "2F", "3F", "4F", "5F", "RF"), labels(t, r, 10, 0))     // Celadon's department store
         assertEquals(listOf("1F", "2F", "3F", "4F", "5F", "RF", "1"), labels(t, r, 10, 6)) // ... from inside its elevator
-        assertNull(AreaMap.area(t, MapId(3, 0), r))                                       // a town: the region map
+        val town = AreaMap.area(t, MapId(3, 0), r)!!                                      // a town: its own map, one floor
+        assertTrue(town.outdoor)
+        assertEquals(listOf(MapId(3, 0)), town.floors.map { it.id })
         assertTrue(AreaMap.area(t, MapId(1, 1), r)!!.worthShowing)
     }
 
@@ -122,7 +123,9 @@ class AreaMapTest {
         assertEquals((1..6).map { "$it" }, labels(t, r, 24, 15))
         assertEquals((1..6).map { "$it" }, labels(t, r, 24, 20))
         assertEquals(MapId(24, 20), AreaMap.area(t, MapId(24, 20), r)!!.floors.last().id)
-        assertNull(AreaMap.area(t, MapId(0, 0), r))
+        val town = AreaMap.area(t, MapId(0, 0), r)!!  // a town: its own map, one floor
+        assertTrue(town.outdoor)
+        assertEquals(listOf(MapId(0, 0)), town.floors.map { it.id })
     }
 
     @Test fun `Unbound's areas`() {

@@ -106,8 +106,8 @@ object AreaMapChoice {
     fun reset() { picked = null }
 }
 
-/** The area the player is in, when it's worth a map ([AreaMap.Area.worthShowing]); null outdoors and in a small
- * building, or before it's read. */
+/** The area the player is in, when it's worth a map ([AreaMap.Area.worthShowing]): an outdoor map, or a cave or building
+ * with a large floor; null in a small building, or before it's read. */
 @Composable
 fun rememberPlayerArea(snapshot: SnapshotView): AreaMap.Area? {
     val id = AreaMap.MapId(snapshot.mapGroup, snapshot.mapNum)

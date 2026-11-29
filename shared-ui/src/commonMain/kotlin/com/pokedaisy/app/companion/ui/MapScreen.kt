@@ -112,7 +112,8 @@ fun MapScreen(
     // RomRegionMap lands a hack's own map in the background and announces it as new art.
     // A PC fan game's map follows the region its player is in (PcTownMap.version).
     val model = remember(snapshot.game, gen, com.pokedaisy.app.companion.data.PcTownMap.version) { activeRegionMap() }
-    // A cave or building with a map of its own (AreaMap.kt): its AREA map first, the region map a button away.
+    // A town, a route, or a cave or building with a map of its own (AreaMap.kt): the map SETTINGS > MAP OPENS ON picks
+    // first, the other a button away.
     val area = rememberPlayerArea(snapshot)
     if (area != null && AreaMapChoice.showsArea(area, com.pokedaisy.app.companion.data.AreaMap.MapId(snapshot.mapGroup, snapshot.mapNum))) {
         AreaMapPane(area, snapshot, onRegion = { AreaMapChoice.showRegion(area) }, modifier = modifier)
