@@ -699,7 +699,10 @@ change to any of the places listed under "Where it's decided" updates its rows h
     with it on. All eight builds pass the same check and read their own species records (`Black2ReduxTest`).
 
 36. AREA maps (`AreaMap.kt`; docs/DEVELOPMENT.md's "AREA maps"): a cave's or a building's own map with its floors, and a town's or a route's own map outdoors (one floor, no label;
-    `AreaMap.OUTDOOR_AREAS` turns that off), on the MAP tab and the HUD's minimap. Item balls and hidden items sit on it as
+    `AreaMap.OUTDOOR_AREAS` turns that off), on the MAP tab and the HUD's minimap. Every building has one, a Pokémon Center,
+    a mart or a house too: under SETTINGS > MAP OPENS ON's AUTO a floor bigger than the screen opens on it, a room of a
+    screen or less on the region map, or on its AREA map while an item ball or hidden item in it is still there
+    (`AreaMarkers.anyLeft`). Item balls and hidden items sit on it as
     markers (`AreaMarkers.kt`, read from each map's events; tap one for its name), greyed once the save's flag for it is set;
     the ROM's row carries `itemBallScript`, `hiddenFlagBase` and `hiddenIdWide` (written by `gen_area_maps.py --markers`),
     and `AreaMarkersRomTest` checks retail FireRed, LeafGreen and Emerald against the guide's HERE rows. Every GBA ROM in `gamedata/gen3/area_maps.toml`, by CRC32, written by `scripts/gen_area_maps.py
@@ -720,7 +723,7 @@ change to any of the places listed under "Where it's decided" updates its rows h
     (2026-11-27) by `Gen1AreaMap.kt`: MapHeaderPointers / MapHeaderBanks (pk_wide_gb.c's rows), the Tilesets table and the
     town map's entries found by shape and code, the colours the game's SuperPalettes picked the way SetPal_Overworld does. An
     area is the indoor maps joined by warps with the same town map name or tileset, floors named by map id (Mt. Moon 1F, B1F,
-    B2F ... Silph Co. 1F-11F). Celadon Mart keeps the region map (a shop). French / Italian / Spanish Yellow likely read the
+    B2F ... Silph Co. 1F-11F). French / Italian / Spanish Yellow likely read the
     same way but weren't tried (no cart here). `Gen1AreaMapTest`.
     Towns and routes too on both (2026-11-28): the current map stitched with the maps its header connects (pret's
     `connection` macro: the neighbour's scroll byte is -2 x the offset), each neighbour cut to a band of 5 blocks and dimmed,
@@ -950,7 +953,7 @@ change to any of the places listed under "Where it's decided" updates its rows h
 - **POKéMON CENTER**: the summary's CENTER (heal, relearn, forget a move, nickname) and the QUICK MENU's HEAL (`PokemonCenter.kt`): the game's own specials - HealPlayerParty, TeachMoveRelearnerMove's screen, MoveDeleterForgetMove, ChangePokemonNickname - found in gSpecials by agbcc's code, run by a few script commands in free EWRAM (0x0203FFD8). Every retail FireRed / LeafGreen / Emerald / Ruby / Sapphire (all languages) and most binary hacks; CFRU rewrote ChangePokemonNickname (no NICKNAME there); RELEARN needs a TM screen table (`tmFnsFor`) and the learnsets; Ruby / Sapphire, with no TM screen table, run the Fallarbor tutor's own script instead (`centerRelearnScript`: `special DisplayMoveTutorMenu`, which fades, opens the screen and hands the field back by itself; Ruby rev 1 headless, 2026-11-18). FireRed's relearner needs LoadStdWindowFrameGfx first: its words use the message box's palette, which the recap after a loaded save replaces. Played headless on FireRed rev 1 (all four, the relearner right after loading), Emerald (relearner) and Ruby (the move checks).
 - **Shiny odds**: GAMEPLAY > SHINY ODDS, a new wild foe made shiny at the odds picked (`ShinyOdds.kt`).
 - **Player look**: MAKEOVER > PLAYER LOOK, the player as another game's hero (`PlayerLook.kt`); RIVAL LOOK dresses the rival too (Emerald, Ruby, Sapphire). ◐ on Crystal: FOLLOWER alone (note 58).
-- **Area map**: the MAP tab's and the HUD minimap's AREA map, a cave's or a building's own map with its floors, and a town's or a route's own map outdoors (`AreaMap.kt`), with its item balls and hidden items marked (`AreaMarkers.kt`), greyed once the save has taken them.
+- **Area map**: the MAP tab's and the HUD minimap's AREA map, a cave's or a building's own map with its floors (every building, a house too), and a town's or a route's own map outdoors (`AreaMap.kt`), with its item balls and hidden items marked (`AreaMarkers.kt`), greyed once the save has taken them.
 
 ## Where it's decided
 

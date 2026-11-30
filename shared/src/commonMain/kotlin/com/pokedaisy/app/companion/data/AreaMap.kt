@@ -33,31 +33,23 @@ object AreaMap {
         val id: MapId, val width: Int, val height: Int, val floorNum: Int?, val label: String,
         val screenW: Int = SCREEN_W, val screenH: Int = SCREEN_H,
         val originX: Int = 0, val originY: Int = 0,
-    ) {
-        /**
-         * Big enough to need a map: at least two screens across (30 metatiles) or down (20), or more than three screens
-         * of room (450). The line, from every indoor map of FireRed and Emerald: a Pokémon Center (15 x 10, Indigo
-         * Plateau's 25 x 18), a mart, a house, a department store floor (19 x 16), a museum or lab hall (28 x 11) and the
-         * small gyms stay under it; caves, hideouts, Silph Co.'s floors (36 x 22), Pokémon Tower (24 x 20), the ship's
-         * decks and the puzzle gyms (Fuchsia's 15 x 23, Saffron's 29 x 25, Sootopolis's 17 x 26) are over it.
-         */
-        val large: Boolean get() = width >= 2 * screenW || height >= 2 * screenH || width * height > 3 * screenW * screenH
-    }
+    )
 
     /** The maps of the area around [here], in the order their chips go (lowest floor first). [outdoor]: a town or a
      * route, one floor (a GBA game's: the map itself, no label; a Game Boy game's: the map with its neighbours round it). */
     class Area(val here: MapId, val mapsec: Int, val floors: List<Floor>, val outdoor: Boolean = false) {
         fun indexOf(id: MapId) = floors.indexOfFirst { it.id == id }
 
-        /** Worth a map of its own: it's [outdoor] (a town of one screen too), or one of its floors is [Floor.large]. A
-         * Pokémon Center, a mart, a house or a department store keeps the region map, however many floors it has. */
+        /** Worth a map of its own: every town and route ([outdoor], one screen too), and every cave or building with a
+         * floor read, a Pokémon Center, a mart or a house too (its item balls and hidden items show on it). */
         val worthShowing: Boolean
-            get() = outdoor || floors.any { it.large }
+            get() = outdoor || floors.isNotEmpty()
 
         /** The AREA map is what [id]'s floor opens on: the place is [worthShowing] and the floor bigger than the screen
          * (Silph Co.'s 10F, 17 x 19, with the rest of the building). A room of a screen or less (a ship's cabin, an
-         * elevator, a cave's stair room) opens on the region map, the AREA map a button away. Outdoors the region map
-         * comes first (FLY, the places), the AREA map a button away. */
+         * elevator, a cave's stair room, a house) opens on the region map, the AREA map a button away; under SETTINGS >
+         * MAP OPENS ON's AUTO the MAP tab and the HUD also open an indoor one on its AREA map while an item on it is still
+         * there ([AreaMarkers.anyLeft]). Outdoors the region map comes first (FLY, the places), the AREA map a button away. */
         fun opensOn(id: MapId): Boolean =
             !outdoor && worthShowing && floors.getOrNull(indexOf(id))?.let { it.width > it.screenW || it.height > it.screenH } == true
     }

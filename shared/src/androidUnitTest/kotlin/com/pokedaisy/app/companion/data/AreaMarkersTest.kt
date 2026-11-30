@@ -223,4 +223,19 @@ class AreaMarkersTest {
         assertFalse(AreaMarkers.collected(Marker(Kind.HIDDEN, 1, 1, 1, 0), progress))
         assertFalse(AreaMarkers.collected(Marker(Kind.BALL, 1, 1, 1, 0x3E8), null))
     }
+
+    /** An item still there opens a small room on its AREA map: only a marker with a flag the save hasn't set counts. */
+    @Test fun anyLeft() {
+        val flags = ByteArray(0x200)
+        flags[0x3E8 / 8] = (1 shl (0x3E8 % 8)).toByte()
+        val progress = SaveProgress(flags, ByteArray(0))
+        val taken = Marker(Kind.BALL, 1, 1, 1, 0x3E8)
+        val left = Marker(Kind.HIDDEN, 2, 2, 1, 0x3E9)
+        val noFlag = Marker(Kind.HIDDEN, 3, 3, 1, 0)
+        assertTrue(AreaMarkers.anyLeft(listOf(taken, left), progress))
+        assertFalse(AreaMarkers.anyLeft(listOf(taken), progress))
+        assertFalse(AreaMarkers.anyLeft(listOf(taken, noFlag), progress))
+        assertFalse(AreaMarkers.anyLeft(emptyList(), progress))
+        assertFalse(AreaMarkers.anyLeft(listOf(left), null))
+    }
 }

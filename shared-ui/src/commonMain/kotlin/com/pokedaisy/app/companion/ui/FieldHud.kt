@@ -1605,7 +1605,8 @@ internal fun rememberMiniMap(snapshot: SnapshotView): MiniMap {
     val black = snapshot.game.isGen5
     val head = regionMapBitmap(if (black) com.pokedaisy.app.companion.data.NdsArt.gen5Player(snapshot.game) else labelStyle.headAsset(snapshot.playerGender, snapshot.game))
     // In a town, a route, a cave or a building with its own map (AreaMapView.kt), that map unless the player chose the region's.
-    val area = rememberPlayerArea(snapshot)?.takeIf { AreaMapChoice.showsArea(it, com.pokedaisy.app.companion.data.AreaMap.MapId(snapshot.mapGroup, snapshot.mapNum)) }
+    val near = rememberPlayerArea(snapshot)
+    val area = if (rememberShowsArea(near, snapshot)) near else null
     return MiniMap(model, bitmap, head, labelStyle.cursorColor, black, area)
 }
 

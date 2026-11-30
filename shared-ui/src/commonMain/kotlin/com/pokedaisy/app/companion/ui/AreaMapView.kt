@@ -55,8 +55,9 @@ import kotlinx.coroutines.withContext
 /**
  * SETTINGS > MAP OPENS ON, on both screens (Prefs.mapOpensOn, loaded by the app): which map the MAP tab and the HUD's
  * minimap start on where the player's place has a map of its own. AUTO = the place's own default ([AreaMap.Area.opensOn]:
- * a large cave or building floor its AREA map, a small room of it and a town or route the region map); AREA = the AREA map
- * wherever there is one; REGION = always the region map, the AREA map a button away. [label] stays English.
+ * a large cave or building floor its AREA map, a small room of it and a town or route the region map, but a small indoor
+ * room with an item still on it its AREA map, [rememberShowsArea]); AREA = the AREA map wherever there is one; REGION =
+ * always the region map, the AREA map a button away. [label] stays English.
  */
 enum class MapOpensOn(val id: Int, val label: String) {
     AUTO(0, tk("AUTO")), AREA(1, tk("AREA MAP")), REGION(2, tk("REGION MAP"));
@@ -94,12 +95,14 @@ object AreaMapChoice {
     /** The area's key: its first floor (the same whichever floor the player is on). */
     private fun key(area: AreaMap.Area) = area.floors.firstOrNull()?.id
 
-    fun showsArea(area: AreaMap.Area?, here: AreaMap.MapId): Boolean {
+    /** [itemsLeft]: an item ball or hidden item on [here]'s floor is still there, which opens an indoor room on its AREA map
+     * under [MapOpensOn.AUTO]. */
+    fun showsArea(area: AreaMap.Area?, here: AreaMap.MapId, itemsLeft: Boolean = false): Boolean {
         if (area == null) return false
         val p = picked
         if (p != null && p.first == key(area)) return p.second
         return when (mode) {
-            MapOpensOn.AUTO -> area.opensOn(here)
+            MapOpensOn.AUTO -> area.opensOn(here) || (itemsLeft && !area.outdoor && area.indexOf(here) >= 0)
             MapOpensOn.AREA -> true
             MapOpensOn.REGION -> false
         }
@@ -110,8 +113,8 @@ object AreaMapChoice {
     fun reset() { picked = null }
 }
 
-/** The area the player is in, when it's worth a map ([AreaMap.Area.worthShowing]): an outdoor map, or a cave or building
- * with a large floor; null in a small building, or before it's read. */
+/** The area the player is in, when it's worth a map ([AreaMap.Area.worthShowing]): an outdoor map, a cave or a building;
+ * null before it's read. */
 @Composable
 fun rememberPlayerArea(snapshot: SnapshotView): AreaMap.Area? {
     val id = AreaMap.MapId(snapshot.mapGroup, snapshot.mapNum)
@@ -119,6 +122,20 @@ fun rememberPlayerArea(snapshot: SnapshotView): AreaMap.Area? {
         value = withContext(Dispatchers.IO) { runCatching { AreaMaps.area(id) }.getOrNull() }
     }
     return area?.takeIf { it.worthShowing && it.indexOf(id) >= 0 }
+}
+
+/**
+ * Whether the MAP tab and the HUD show [area]'s AREA map ([AreaMapChoice.showsArea]) on the player's floor, an indoor room
+ * of a screen or less opening on it while one of its item balls or hidden items is still there ([AreaMarkers.anyLeft]).
+ * Once that holds on a floor it holds until the player leaves it, so picking up the last item doesn't swap the map away.
+ */
+@Composable
+fun rememberShowsArea(area: AreaMap.Area?, snapshot: SnapshotView): Boolean {
+    val here = AreaMap.MapId(snapshot.mapGroup, snapshot.mapNum)
+    val left = if (area != null && !area.outdoor) AreaMarkers.anyLeft(rememberAreaMarkers(here), snapshot.progress) else false
+    var held by remember(here) { mutableStateOf(false) }
+    LaunchedEffect(here, left) { if (left) held = true }
+    return AreaMapChoice.showsArea(area, here, left || held)
 }
 
 @Composable

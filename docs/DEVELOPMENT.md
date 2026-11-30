@@ -2876,8 +2876,11 @@ What it reads, in every Gen 3 engine (the recipe for the 3DS / Linux C companion
   leads nowhere (dynamic warps), so from one the floors are found the other way: the group's maps whose warps lead in.
 - The floors: numbered ones (floor byte != 0) lowest first, 127 = `RF`; unnumbered ones by map id (the decomps list a place's
   maps in the game's order), numbered 1, 2, 3; in a numbered building an unnumbered room only when the player is in it.
-  Shown when it's outdoors (a town or a route), or one of its floors is large (`Floor.large`: 30 metatiles across or 20 down,
-  or more than 450 in all); a small building keeps the region map.
+  Every area has one, a Pokémon Center, a mart or a house too (`Area.worthShowing`). Under SETTINGS > MAP OPENS ON's AUTO
+  a floor bigger than the screen opens on it (`opensOn`); a room of a screen or less opens on the region map, or indoors
+  on its AREA map while one of its markers' flags isn't set (`AreaMarkers.anyLeft`, in `rememberShowsArea`; held until
+  the player leaves the floor, so picking up the last item doesn't swap the map away). AREA MAP and REGION MAP, and the
+  player's REGION MAP / AREA MAP pick, win over both.
 - The picture: MapLayout (+0 width, +4 height, +0xC grid of u16 - raw, or LZ77 when its header says so with exactly
   width x height x 2 bytes: Monomyth's indoor maps - +0x10 / +0x14 tilesets); Tileset (+0 compressed, +4 tiles
   raw, LZ77 or smol - pokeemerald-expansion's, `Smol.kt` / the 3DS core's `pd_smol.h` - +8 palettes, +0xC metatiles of 8
@@ -2904,7 +2907,7 @@ Tilesets table is found in its bank by shape (37 records of 15 bytes at 0x13:559
 0x05:56BE in Gold). A tile id under 0x60 is the tileset graphics' tile, 0x80 and up the second half (VRAM bank 1), the palette
 map gives each its palette, and the colours are wBGPals1 (WRAM bank 5) as the game loaded them. An area is the maps joined by
 warps with the same landmark whose environment isn't a town or route. The games number no floors, so the floors are numbered
-in the maps' order; floor sizes and the screen (10 x 9) are in steps, so `Floor.large` / `opensOn` take the screen with them and
+in the maps' order; floor sizes and the screen (10 x 9) are in steps, so `opensOn` takes the screen with them and
 the picture is 16 pixels a step, like a GBA metatile. `make test-quick T='*Gen2AreaMapTest'` (the carts in `gbc/`, pictures in
 `app/build/gen2-area/`).
 

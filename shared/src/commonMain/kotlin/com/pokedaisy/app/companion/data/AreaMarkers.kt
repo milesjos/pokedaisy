@@ -32,6 +32,11 @@ object AreaMarkers {
     /** Whether the save has taken [m]: its flag is set. A marker without a flag, or no save yet, is never taken. */
     fun collected(m: Marker, progress: SaveProgress?): Boolean = m.flag != 0 && progress?.flag(m.flag) == true
 
+    /** Whether one of [markers] is still there by the save: it has a flag and the flag isn't set. No save yet, or only
+     * markers without a flag (never greyed), is none: they'd hold a room on its AREA map for good. */
+    fun anyLeft(markers: List<Marker>, progress: SaveProgress?): Boolean =
+        progress != null && markers.any { it.flag != 0 && !progress.flag(it.flag) }
+
     /**
      * The marker nearest to the point ([tileX], [tileY]) within [radius] tiles, or null. The point is in tiles from the
      * map's corner (so tile (x, y) spans x..x+1 and its middle is x + 0.5); a marker sits in the middle of its tile.
