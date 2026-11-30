@@ -188,8 +188,8 @@ pixels at every step, not resampled with the picture, so it stays as sharp at `1
 sits right under it, `ON` by default: battles, conversations, text boxes and menus ease back in to `1x`, and the
 field eases back out to your step. Each game keeps its own, and a window too small for a step doesn't offer it.
 
-On the GBA core, `AUTO ZOOM IN` has a row for each kind of screen under it: `TEXT / SIGNS`, `FULL MENUS`, `BATTLES`
-and `TITLE / OTHER`. Each is `1x` (pull in to the closest EXPAND step), `KEEP ZOOM` (leave the view exactly where it
+On the GBA and Game Boy cores, `AUTO ZOOM IN` has a row for each kind of screen under it: `TEXT / SIGNS`,
+`FULL MENUS`, `BATTLES` and `TITLE / OTHER`. Each is `1x` (pull in to the closest EXPAND step), `KEEP ZOOM` (leave the view exactly where it
 is) or `NO EXPAND` (the game's own screen with no map past its edges, like `ASPECT > ORIGINAL`, while the field goes
 back to `EXPAND` and your step).
 
