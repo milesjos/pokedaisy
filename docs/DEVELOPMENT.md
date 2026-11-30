@@ -2858,7 +2858,9 @@ What it reads, in every Gen 3 engine (the recipe for the 3DS / Linux C companion
   the map itself with no label (`Area.outdoor`), whatever its size. `AreaMap.OUTDOOR_AREAS` is the one switch: set it to
   false and a town or a route keeps the region map alone. Like a Game Boy town or route it opens on the region map under
   SETTINGS > MAP OPENS ON's AUTO (`opensOn`), on the AREA map under AREA MAP.
-- Markers (`AreaMarkers.kt`): the item balls and hidden items of a map, drawn on top of it and read from the map's events
+- Markers (`AreaMarkers.kt`): the item balls and hidden items of a map, drawn on top of it while SETTINGS > MAP ITEMS is
+  on (off by default: `AreaMapChoice.items`, `Prefs.mapItems`; off, `rememberAreaMarkers` reads nothing) and read from
+  the map's events
   (MapHeader +4: +0 object count, +4 list of 24-byte objects, +3 background event count, +0x10 list of 12-byte events).
   A ball is an object whose script (+0x10) is the row's `itemBallScript`, the item being the u16 at +0xE, or whose script
   is the classic one (`1A 00 80 ii ii 1A 01 80 qq qq 09 01`, a variable set to the item, one to the count, then the shared
@@ -2880,7 +2882,7 @@ What it reads, in every Gen 3 engine (the recipe for the 3DS / Linux C companion
   a floor bigger than the screen opens on it (`opensOn`); a room of a screen or less opens on the region map, or indoors
   on its AREA map while one of its markers' flags isn't set (`AreaMarkers.anyLeft`, in `rememberShowsArea`; held until
   the player leaves the floor, so picking up the last item doesn't swap the map away). AREA MAP and REGION MAP, and the
-  player's REGION MAP / AREA MAP pick, win over both.
+  player's REGION MAP / AREA MAP pick, win over both. With MAP ITEMS off a small room just follows MAP OPENS ON.
 - The picture: MapLayout (+0 width, +4 height, +0xC grid of u16 - raw, or LZ77 when its header says so with exactly
   width x height x 2 bytes: Monomyth's indoor maps - +0x10 / +0x14 tilesets); Tileset (+0 compressed, +4 tiles
   raw, LZ77 or smol - pokeemerald-expansion's, `Smol.kt` / the 3DS core's `pd_smol.h` - +8 palettes, +0xC metatiles of 8

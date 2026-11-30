@@ -702,8 +702,10 @@ change to any of the places listed under "Where it's decided" updates its rows h
     `AreaMap.OUTDOOR_AREAS` turns that off), on the MAP tab and the HUD's minimap. Every building has one, a Pokémon Center,
     a mart or a house too: under SETTINGS > MAP OPENS ON's AUTO a floor bigger than the screen opens on it, a room of a
     screen or less on the region map, or on its AREA map while an item ball or hidden item in it is still there
-    (`AreaMarkers.anyLeft`). Item balls and hidden items sit on it as
+    (`AreaMarkers.anyLeft`). With SETTINGS > MAP ITEMS on (off by default: `AreaMapChoice.items`, `Prefs.mapItems`), item
+    balls and hidden items sit on it as
     markers (`AreaMarkers.kt`, read from each map's events; tap one for its name), greyed once the save's flag for it is set;
+    with it off there are no markers, no minimap dots and no names, and a small room doesn't open on its items;
     the ROM's row carries `itemBallScript`, `hiddenFlagBase` and `hiddenIdWide` (written by `gen_area_maps.py --markers`),
     and `AreaMarkersRomTest` checks retail FireRed, LeafGreen and Emerald against the guide's HERE rows. Every GBA ROM in `gamedata/gen3/area_maps.toml`, by CRC32, written by `scripts/gen_area_maps.py
     --scan` (gMapGroups from EXPAND's rows or a scan of the ROM, the rest read from it) and drawn by `AreaMapTest` for every

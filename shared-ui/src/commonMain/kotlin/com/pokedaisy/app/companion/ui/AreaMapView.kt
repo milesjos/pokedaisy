@@ -56,8 +56,8 @@ import kotlinx.coroutines.withContext
  * SETTINGS > MAP OPENS ON, on both screens (Prefs.mapOpensOn, loaded by the app): which map the MAP tab and the HUD's
  * minimap start on where the player's place has a map of its own. AUTO = the place's own default ([AreaMap.Area.opensOn]:
  * a large cave or building floor its AREA map, a small room of it and a town or route the region map, but a small indoor
- * room with an item still on it its AREA map, [rememberShowsArea]); AREA = the AREA map wherever there is one; REGION =
- * always the region map, the AREA map a button away. [label] stays English.
+ * room with an item still on it its AREA map when MAP ITEMS is ON, [rememberShowsArea]); AREA = the AREA map wherever
+ * there is one; REGION = always the region map, the AREA map a button away. [label] stays English.
  */
 enum class MapOpensOn(val id: Int, val label: String) {
     AUTO(0, tk("AUTO")), AREA(1, tk("AREA MAP")), REGION(2, tk("REGION MAP"));
@@ -89,6 +89,19 @@ object AreaMapChoice {
     /** The kept zoom, at start: nothing written. */
     fun loadZoom(z: Float?) { zoom = z }
 
+    /**
+     * SETTINGS > MAP ITEMS (one setting for every ROM, OFF by default): whether the AREA map shows the item balls and hidden
+     * items (markers, tap-to-name), the HUD's minimap their dots, and a small indoor room opens on its AREA map while an item
+     * is left. Set it through [pickItems], which keeps it ([onItemsChange]).
+     */
+    var items by mutableStateOf(false)
+        private set
+    /** Keeps [items] (the app writes Prefs). */
+    var onItemsChange: ((Boolean) -> Unit)? = null
+    fun pickItems(on: Boolean) { items = on; onItemsChange?.invoke(on) }
+    /** The kept choice, at start (and in previews): nothing written. */
+    fun loadItems(on: Boolean) { items = on }
+
     /** The area the player picked a map in (its key) and whether that pick was the AREA map; null = none yet. */
     private var picked by mutableStateOf<Pair<AreaMap.MapId?, Boolean>?>(null)
 
@@ -96,7 +109,7 @@ object AreaMapChoice {
     private fun key(area: AreaMap.Area) = area.floors.firstOrNull()?.id
 
     /** [itemsLeft]: an item ball or hidden item on [here]'s floor is still there, which opens an indoor room on its AREA map
-     * under [MapOpensOn.AUTO]. */
+     * under [MapOpensOn.AUTO]. The caller passes it false while [items] (SETTINGS > MAP ITEMS) is OFF ([rememberShowsArea]). */
     fun showsArea(area: AreaMap.Area?, here: AreaMap.MapId, itemsLeft: Boolean = false): Boolean {
         if (area == null) return false
         val p = picked
@@ -126,8 +139,10 @@ fun rememberPlayerArea(snapshot: SnapshotView): AreaMap.Area? {
 
 /**
  * Whether the MAP tab and the HUD show [area]'s AREA map ([AreaMapChoice.showsArea]) on the player's floor, an indoor room
- * of a screen or less opening on it while one of its item balls or hidden items is still there ([AreaMarkers.anyLeft]).
- * Once that holds on a floor it holds until the player leaves it, so picking up the last item doesn't swap the map away.
+ * of a screen or less opening on it while one of its item balls or hidden items is still there ([AreaMarkers.anyLeft]), and
+ * only while SETTINGS > MAP ITEMS is ON ([AreaMapChoice.items]; OFF, the room follows MAP OPENS ON alone, a held room
+ * included). Once that holds on a floor it holds until the player leaves it, so picking up the last item doesn't swap the
+ * map away.
  */
 @Composable
 fun rememberShowsArea(area: AreaMap.Area?, snapshot: SnapshotView): Boolean {
@@ -135,7 +150,7 @@ fun rememberShowsArea(area: AreaMap.Area?, snapshot: SnapshotView): Boolean {
     val left = if (area != null && !area.outdoor) AreaMarkers.anyLeft(rememberAreaMarkers(here), snapshot.progress) else false
     var held by remember(here) { mutableStateOf(false) }
     LaunchedEffect(here, left) { if (left) held = true }
-    return AreaMapChoice.showsArea(area, here, left || held)
+    return AreaMapChoice.showsArea(area, here, AreaMapChoice.items && (left || held))
 }
 
 @Composable
@@ -147,14 +162,16 @@ private fun rememberAreaImage(id: AreaMap.MapId): ImageBitmap? {
 }
 
 /** The item balls and hidden items of map [id]; none until they're read, and none from another map meanwhile (a marker
- * in the wrong place is worse than none). Read once per map off the UI thread ([AreaMaps.markers]). */
+ * in the wrong place is worse than none), and none at all while SETTINGS > MAP ITEMS is OFF ([AreaMapChoice.items]; nothing
+ * is read then). Read once per map off the UI thread ([AreaMaps.markers]). */
 @Composable
 private fun rememberAreaMarkers(id: AreaMap.MapId): List<AreaMarkers.Marker> {
+    val on = AreaMapChoice.items
     var list by remember(id) { mutableStateOf(AreaMaps.cachedMarkers(id)) }
-    LaunchedEffect(id) {
-        list = withContext(Dispatchers.IO) { runCatching { AreaMaps.markers(id) }.getOrDefault(emptyList()) }
+    LaunchedEffect(id, on) {
+        if (on) list = withContext(Dispatchers.IO) { runCatching { AreaMaps.markers(id) }.getOrDefault(emptyList()) }
     }
-    return list
+    return if (on) list else emptyList()
 }
 
 /** A marker's colour: item balls red, hidden items cyan. */

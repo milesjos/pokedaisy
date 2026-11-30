@@ -14,8 +14,22 @@ class AreaMapChoiceTest {
     private val town = AreaMap.Area(id(5), 5, listOf(AreaMap.Floor(id(5), 20, 18, null, "", 10, 9)), outdoor = true)
     private val route = AreaMap.Area(id(6), 6, listOf(AreaMap.Floor(id(6), 20, 36, null, "", 10, 9)), outdoor = true)
 
-    @BeforeTest fun clean() { AreaMapChoice.reset(); AreaMapChoice.load(MapOpensOn.AUTO) }
-    @AfterTest fun done() { AreaMapChoice.reset(); AreaMapChoice.load(MapOpensOn.AUTO) }
+    @BeforeTest fun clean() { AreaMapChoice.reset(); AreaMapChoice.load(MapOpensOn.AUTO); AreaMapChoice.loadItems(false); AreaMapChoice.onItemsChange = null }
+    @AfterTest fun done() { AreaMapChoice.reset(); AreaMapChoice.load(MapOpensOn.AUTO); AreaMapChoice.loadItems(false); AreaMapChoice.onItemsChange = null }
+
+    @Test fun mapItemsIsOffUntilSetAndOnlySetKeepsIt() {
+        assertFalse(AreaMapChoice.items)
+        val kept = mutableListOf<Boolean>()
+        AreaMapChoice.onItemsChange = { kept += it }
+        AreaMapChoice.loadItems(true)
+        assertTrue(AreaMapChoice.items)
+        assertTrue(kept.isEmpty())
+        AreaMapChoice.pickItems(false)
+        assertFalse(AreaMapChoice.items)
+        assertEquals(listOf(false), kept)
+        AreaMapChoice.pickItems(true)
+        assertEquals(listOf(false, true), kept)
+    }
 
     @Test fun autoFollowsEachPlace() {
         assertTrue(AreaMapChoice.showsArea(cave, id(1)))
