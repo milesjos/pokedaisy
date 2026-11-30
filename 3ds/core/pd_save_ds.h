@@ -1,5 +1,6 @@
 // A Gen 4 DS save file (HeartGold / SoulSilver, Platinum, Diamond / Pearl: 512 KB) read only: the app's Gen4SaveFile /
 // Gen4SaveData / Gen4BoxMon (companion/data/save/Gen4Save.kt), ported. Nothing here writes a save.
+// Gen 5 (Black / White, Black 2 / White 2) is read too: Gen5Save.kt's Gen5Layout / Gen5SaveFile / Gen5BoxMon / Gen5SaveData.
 //
 // - Two copies (0x00000 and 0x40000) of two blocks, the general one and the PC's, each ending in a footer with a
 //   CRC16-CCITT of the block before it. HG / SS: 16-byte footer, the newer half whose two blocks are valid and share a
@@ -7,6 +8,9 @@
 // - A Pokemon record is 136 bytes: personality, flags, checksum, four 32-byte blocks shuffled by the personality and
 //   XORed with the games' LCG stream seeded by the checksum. A party slot adds 100 bytes (level, HP, stats) XORed with
 //   the stream seeded by the personality.
+// - Gen 5: two equal-format copies (0 and 0x24000 / 0x26000), each cut into blocks with a CRC16 stored inline and in a
+//   checksum block's table; copy 0 is read when valid, else copy 1. Records are Gen 4's with
+//   UTF-16 names; party slots are 220 bytes; 24 boxes of 30 at 0x400 + 0x1000 * n.
 // - Box Pokemon have no level in the file: pd_ds_box_level gives it from the EXP and the cart's growth rate.
 #ifndef PD_SAVE_DS_H
 #define PD_SAVE_DS_H
@@ -16,7 +20,7 @@
 #include <stdint.h>
 
 #define PD_DS_SAVE_SIZE 0x80000
-#define PD_DS_MAX_BOXES 18
+#define PD_DS_MAX_BOXES 24
 #define PD_DS_BOX_SLOTS 30
 #define PD_DS_NAME_BYTES 64
 
@@ -26,7 +30,11 @@ enum pd_ds_game {
     PD_DS_SOULSILVER,
     PD_DS_PLATINUM,
     PD_DS_DIAMOND,
-    PD_DS_PEARL
+    PD_DS_PEARL,
+    PD_DS_BLACK,
+    PD_DS_WHITE,
+    PD_DS_BLACK2,
+    PD_DS_WHITE2
 };
 
 struct pd_ds_mon {
@@ -34,7 +42,7 @@ struct pd_ds_mon {
     bool checksumOk;
     bool egg;
     bool shiny;
-    uint16_t species; // National Dex number
+    uint16_t species; // National Dex number (Gen 5: to 649)
     uint16_t heldItem;
     uint16_t moves[4];
     uint8_t pp[4];
@@ -55,23 +63,26 @@ struct pd_ds_box {
 struct pd_ds_save {
     enum pd_ds_game game;
     int half, pcHalf; // the copy (0 / 1) each block was read from
-    uint32_t counter;
+    uint32_t counter; // Gen 4 only; 0 for Gen 5
     bool generalOk, pcOk; // both are true after a successful read
     char trainer[PD_DS_NAME_BYTES];
     uint16_t trainerId, secretId;
     uint8_t gender; // 0 boy, 1 girl
     uint32_t money;
-    uint8_t badgeBits[2]; // [0] Johto (HG / SS) or Sinnoh, [1] Kanto (HG / SS only)
+    uint8_t badgeBits[2]; // [0] Johto (HG / SS), Sinnoh or Unova, [1] Kanto (HG / SS only)
     int badgeCount;
-    int playHours, playMinutes, playSeconds; // trainer block +0x22 u16, +0x24, +0x25 (PKHeX SAV4)
+    int playHours, playMinutes, playSeconds; // Gen 4: trainer block +0x22 u16, +0x24, +0x25 (PKHeX SAV4); Gen 5: +0x24 u16, +0x26, seconds 0
     int partyCount;
     struct pd_ds_mon party[6];
     int boxCount, currentBox;
     struct pd_ds_box boxes[PD_DS_MAX_BOXES];
 };
 
-// "IPKE" -> HeartGold, "IPGE" -> SoulSilver, "CPUE" -> Platinum, "ADAE" / "APAE" -> Diamond / Pearl (any language letter).
+// "IPKE" -> HeartGold, "IPGE" -> SoulSilver, "CPUE" -> Platinum, "ADAE" / "APAE" -> Diamond / Pearl, "IRBE" / "IRAE" /
+// "IREE" / "IRDE" -> Black / White / Black 2 / White 2 (any language letter).
 enum pd_ds_game pd_ds_game_from_code(const char* code4);
+
+bool pd_ds_game_gen5(enum pd_ds_game game);
 
 // GF_CalcCRC16: CRC16-CCITT, poly 0x1021, from 0xFFFF, no reflection.
 uint16_t pd_ds_crc16(const uint8_t* p, size_t len);
