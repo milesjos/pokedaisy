@@ -1487,12 +1487,12 @@ static int zoom_scene_policy(void) {
   if (pk_wide_in_battle() || scene == PK_WIDE_SCENE_BATTLE_START)
     return settings.autoZoomBattle;
   if (scene == PK_WIDE_SCENE_TEXT)
-    return PD_BE_IS_GBA() ? settings.autoZoomText : (settings.autoZoom ? PD_AUTO_ZOOM_1X : PD_AUTO_ZOOM_KEEP);
+    return settings.autoZoomText;
   return settings.autoZoomOther;
 }
 /* ORIGINAL for this screen: the game's own frame (240x160) with no wide margins, its own whole-scale picture. */
 static bool want_original(void) {
-  return PD_BE_IS_GBA() && settings.aspect != PD_ASPECT_ORIGINAL && wideSupported &&
+  return settings.aspect != PD_ASPECT_ORIGINAL && wideSupported &&
          zoom_scene_policy() == PD_AUTO_ZOOM_ORIGINAL;
 }
 static int want_zoom(void) {
@@ -1519,7 +1519,7 @@ static void zoom_host_update(void) {
 static void canvas_update(bool notify) {
   int w = menuW, h = menuH, scale = 1;
   unsigned fw = gameW ? gameW : (unsigned)baseGW, fh = gameH ? gameH : (unsigned)baseGH;
-  if (PD_BE_IS_GBA() && !companion && (settings.aspect == PD_ASPECT_ORIGINAL || want_original()) && fw && fh) {
+  if (!companion && (settings.aspect == PD_ASPECT_ORIGINAL || want_original()) && fw && fh) {
     // ORIGINAL, or a screen whose AUTO ZOOM IN row says ORIGINAL: the game's own frame, no wide margins.
     w = (int)fw;
     h = (int)fh;
@@ -1839,7 +1839,7 @@ RETRO_API bool retro_load_game(const struct retro_game_info *g) {
   // The Game Boy games get the HUD where the field scene is known (English Yellow, Crystal: pk_wide_gb), as in the app.
   host.hasHud = PD_BE_IS_GBA() || wideSupported;
   host.hasExpand = true;
-  host.hasZoomScenes = PD_BE_IS_GBA() && wideSupported; // AUTO ZOOM IN's MENUS / BATTLES / OTHER SCREENS rows
+  host.hasZoomScenes = wideSupported; // AUTO ZOOM IN's per-screen rows (GBA and Game Boy)
   host.fieldSupported = fieldKnown; // AUTO-RUN and RUN INDOORS (the field read tells walking from scripts, battles and bikes)
   host.wildSupported = wildSwitch || gbf || polishedActions; // WILD ENCOUNTERS, as the quick menu's WILD
   host.hasCoreRows = true; // AUTO-RUN, RUN INDOORS, the game patches, the battle rows, DARK MODE, RESET SETTINGS

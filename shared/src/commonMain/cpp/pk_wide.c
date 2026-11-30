@@ -4408,8 +4408,8 @@ static inline uint32_t dimmed(uint32_t c, int dim) {
 
 int pk_wide_wants_close(void) { return gbGame ? pk_wide_gb_wants_close() : lastClose; }
 int pk_wide_scene(void) { return gbGame ? pk_wide_gb_scene() : lastScene; }
-int pk_wide_in_battle(void) { return gbGame ? 0 : lastBattle; }
-int pk_wide_in_menu(void) { return gbGame ? 0 : lastMenu; }
+int pk_wide_in_battle(void) { return gbGame ? pk_wide_gb_in_battle() : lastBattle; }
+int pk_wide_in_menu(void) { return gbGame ? pk_wide_gb_in_menu() : lastMenu; }
 
 int pk_wide_frame(struct mCore* core, const uint32_t* frame, uint32_t* out, int margin, uint32_t* centre) {
     if (margin < 0) margin = 0;
