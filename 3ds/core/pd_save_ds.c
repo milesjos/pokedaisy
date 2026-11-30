@@ -22,6 +22,25 @@ static const struct layout DIAMOND = { 0xC100, 0xC100, 0x121E0, 0x64, 0x90, 4, 3
 #define PARTY_SIZE 0xEC
 #define BOX_NAME_CHARS 20
 
+struct layout5 {
+    uint32_t size, checksums, checksumsLen, dex, trainerLen, money, moneyLen;
+};
+
+static const struct layout5 BW = { 0x24000, 0x23F00, 0x8C, 0x21600, 0x68, 0x21200, 0xEC };
+static const struct layout5 B2W2 = { 0x26000, 0x25F00, 0x94, 0x21400, 0xB0, 0x21100, 0xF0 };
+
+#define G5_MAGIC 0x31053527u
+#define G5_DEX_MAGIC 0xBEEFCAFEu
+#define G5_BOXES 24
+#define G5_BOX_STRIDE 0x1000
+#define G5_BOX_LEN 0xFF0
+#define G5_FIRST_BOX 0x400
+#define G5_BOX_NAMES_LEN 0x3E0
+#define G5_PARTY 0x18E00
+#define G5_PARTY_LEN 0x534
+#define G5_PARTY_SIZE 220
+#define G5_TRAINER 0x19400
+
 // Western codes 0x100..0x1FF as UTF-8; "" = no character.
 static const char* const CHARS[256] = {
     "○", "□", "△", "◇", "＠", "♫", "％", "☼",
@@ -73,8 +92,14 @@ enum pd_ds_game pd_ds_game_from_code(const char* c) {
     if (!memcmp(c, "CPU", 3)) return PD_DS_PLATINUM;
     if (!memcmp(c, "ADA", 3)) return PD_DS_DIAMOND;
     if (!memcmp(c, "APA", 3)) return PD_DS_PEARL;
+    if (!memcmp(c, "IRB", 3)) return PD_DS_BLACK;
+    if (!memcmp(c, "IRA", 3)) return PD_DS_WHITE;
+    if (!memcmp(c, "IRE", 3)) return PD_DS_BLACK2;
+    if (!memcmp(c, "IRD", 3)) return PD_DS_WHITE2;
     return PD_DS_NONE;
 }
+
+bool pd_ds_game_gen5(enum pd_ds_game g) { return g >= PD_DS_BLACK && g <= PD_DS_WHITE2; }
 
 uint16_t pd_ds_crc16(const uint8_t* p, size_t len) {
     uint32_t c = 0xFFFF;
@@ -115,7 +140,28 @@ static void text(const uint8_t* b, size_t off, int max, char* out) {
     out[n] = 0;
 }
 
-void pd_ds_decode_mon(const uint8_t* rec, struct pd_ds_mon* m) {
+// UTF-16 units to UTF-8; stops at 0xFFFF or 0. Gen 5 prints male / female as 0x246D / 0x246E.
+static void text5(const uint8_t* b, size_t off, int max, char* out) {
+    size_t n = 0;
+    for (int i = 0; i < max; i++) {
+        uint16_t c = u16(b, off + (size_t) i * 2);
+        if (c == 0xFFFF || c == 0) break;
+        if (c == 0x246D) c = 0x2642;
+        else if (c == 0x246E) c = 0x2640;
+        if (c >= 0xD800 && c <= 0xDFFF) continue;
+        char s[3];
+        size_t l;
+        if (c < 0x80) s[0] = (char) c, l = 1;
+        else if (c < 0x800) s[0] = (char) (0xC0 | (c >> 6)), s[1] = (char) (0x80 | (c & 0x3F)), l = 2;
+        else s[0] = (char) (0xE0 | (c >> 12)), s[1] = (char) (0x80 | ((c >> 6) & 0x3F)), s[2] = (char) (0x80 | (c & 0x3F)), l = 3;
+        if (n + l >= PD_DS_NAME_BYTES) break;
+        memcpy(out + n, s, l);
+        n += l;
+    }
+    out[n] = 0;
+}
+
+static void decode_mon(const uint8_t* rec, struct pd_ds_mon* m, bool gen5) {
     memset(m, 0, sizeof *m);
     size_t i = 0;
     while (i < MON_SIZE && !rec[i]) i++;
@@ -151,14 +197,17 @@ void pd_ds_decode_mon(const uint8_t* rec, struct pd_ds_mon* m) {
     uint32_t iv = u32(logical, 32 + 0x10);
     m->egg = (iv >> 30) & 1;
     m->shiny = ((m->otId ^ m->otSecret ^ (pid >> 16) ^ (pid & 0xFFFF)) < 8);
-    text(logical, 64, 11, m->nickname);
+    if (gen5) text5(logical, 64, 11, m->nickname);
+    else text(logical, 64, 11, m->nickname);
 }
 
-static bool party_mon(const uint8_t* g, size_t off, struct pd_ds_mon* m) {
-    pd_ds_decode_mon(g + off, m);
+void pd_ds_decode_mon(const uint8_t* rec, struct pd_ds_mon* m) { decode_mon(rec, m, false); }
+
+static bool party_mon(const uint8_t* g, size_t off, size_t size, bool gen5, struct pd_ds_mon* m) {
+    decode_mon(g + off, m, gen5);
     if (m->empty) return false;
     uint8_t ext[PARTY_SIZE - MON_SIZE];
-    pd_ds_crypt(g + off + MON_SIZE, sizeof ext, m->personality, ext);
+    pd_ds_crypt(g + off + MON_SIZE, size - MON_SIZE, m->personality, ext);
     m->level = ext[4];
     m->hp = u16(ext, 6);
     m->maxHp = u16(ext, 8);
@@ -233,8 +282,60 @@ static bool pick_blocks(const uint8_t* f, const struct layout* l, int* gh, int* 
     return true;
 }
 
+// One Gen 5 copy: footer magic, the checksum block's CRC, the Pokedex magic, and every block read here with its CRC
+// matching both the table and its inline copy.
+static bool g5_valid(const uint8_t* f, const struct layout5* l) {
+    size_t foot = l->checksums + l->checksumsLen;
+    if (u32(f, foot + 8) != G5_MAGIC || pd_ds_crc16(f + l->checksums, l->checksumsLen) != u16(f, foot + 0x0E)) return false;
+    if (u32(f, l->dex) != G5_DEX_MAGIC) return false;
+    for (int i = 0; i < 4 + G5_BOXES; i++) {
+        uint32_t off, len;
+        int idx;
+        if (i == 0) off = 0, len = G5_BOX_NAMES_LEN, idx = 0;
+        else if (i <= G5_BOXES) off = G5_FIRST_BOX + (uint32_t) (i - 1) * G5_BOX_STRIDE, len = G5_BOX_LEN, idx = i;
+        else if (i == G5_BOXES + 1) off = G5_PARTY, len = G5_PARTY_LEN, idx = 26;
+        else if (i == G5_BOXES + 2) off = G5_TRAINER, len = l->trainerLen, idx = 27;
+        else off = l->money, len = l->moneyLen, idx = 52;
+        uint16_t c = pd_ds_crc16(f + off, len);
+        if (c != u16(f, l->checksums + 2 * (size_t) idx) || c != u16(f, off + len + 2)) return false;
+    }
+    return true;
+}
+
+static bool read5(const uint8_t* file, enum pd_ds_game game, struct pd_ds_save* out) {
+    const struct layout5* l = game == PD_DS_BLACK || game == PD_DS_WHITE ? &BW : &B2W2;
+    int h = g5_valid(file, l) ? 0 : g5_valid(file + l->size, l) ? 1 : -1;
+    if (h < 0) return false;
+    const uint8_t* g = file + (size_t) h * l->size;
+    uint32_t count = u32(g, G5_PARTY + 4);
+    if (count > 6) return false;
+    out->game = game;
+    out->half = out->pcHalf = h;
+    out->generalOk = out->pcOk = true;
+    text5(g, G5_TRAINER + 4, 8, out->trainer);
+    out->trainerId = u16(g, G5_TRAINER + 0x14);
+    out->secretId = u16(g, G5_TRAINER + 0x16);
+    out->gender = g[G5_TRAINER + 0x21] & 1;
+    out->money = u32(g, l->money);
+    out->badgeBits[0] = g[l->money + 4];
+    for (int b = 0; b < 8; b++) out->badgeCount += (out->badgeBits[0] >> b) & 1;
+    out->playHours = u16(g, G5_TRAINER + 0x24);
+    out->playMinutes = g[G5_TRAINER + 0x26];
+    out->partyCount = (int) count;
+    for (int i = 0; i < out->partyCount; i++) party_mon(g, G5_PARTY + 8 + (size_t) i * G5_PARTY_SIZE, G5_PARTY_SIZE, true, &out->party[i]);
+    out->boxCount = G5_BOXES;
+    out->currentBox = g[0] < G5_BOXES ? g[0] : 0;
+    for (int b = 0; b < G5_BOXES; b++) {
+        text5(g, 4 + 0x28 * (size_t) b, 10, out->boxes[b].name);
+        for (int s = 0; s < PD_DS_BOX_SLOTS; s++)
+            decode_mon(g + G5_FIRST_BOX + (size_t) b * G5_BOX_STRIDE + (size_t) s * MON_SIZE, &out->boxes[b].mons[s], true);
+    }
+    return true;
+}
+
 bool pd_ds_save_read(const uint8_t* file, size_t len, enum pd_ds_game game, struct pd_ds_save* out) {
     memset(out, 0, sizeof *out);
+    if (pd_ds_game_gen5(game)) return file && len >= PD_DS_SAVE_SIZE && read5(file, game, out);
     const struct layout* l = game == PD_DS_HEARTGOLD || game == PD_DS_SOULSILVER ? &HGSS
                              : game == PD_DS_PLATINUM                            ? &PLATINUM
                              : game == PD_DS_DIAMOND || game == PD_DS_PEARL      ? &DIAMOND
@@ -265,7 +366,7 @@ bool pd_ds_save_read(const uint8_t* file, size_t len, enum pd_ds_game game, stru
     uint32_t count = u32(g, l->party + 4);
     if (count > 6) return false;
     out->partyCount = (int) count;
-    for (int i = 0; i < out->partyCount; i++) party_mon(g, l->party + 8 + (size_t) i * PARTY_SIZE, &out->party[i]);
+    for (int i = 0; i < out->partyCount; i++) party_mon(g, l->party + 8 + (size_t) i * PARTY_SIZE, PARTY_SIZE, false, &out->party[i]);
     out->boxCount = l->boxCount;
     uint32_t cur = u32(pc, l->curBox);
     out->currentBox = cur < (uint32_t) l->boxCount ? (int) cur : 0;
