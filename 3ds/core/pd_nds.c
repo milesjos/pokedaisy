@@ -163,6 +163,86 @@ done:
     return ok;
 }
 
+static size_t put_utf8(char* out, unsigned c) {
+    if (c == 0x246D) c = 0x2642;
+    else if (c == 0x246E) c = 0x2640;
+    if (c < 0x80) { out[0] = (char) c; return 1; }
+    if (c < 0x800) { out[0] = (char) (0xC0 | c >> 6); out[1] = (char) (0x80 | (c & 63)); return 2; }
+    out[0] = (char) (0xE0 | c >> 12);
+    out[1] = (char) (0x80 | ((c >> 6) & 63));
+    out[2] = (char) (0x80 | (c & 63));
+    return 3;
+}
+
+bool pd_msg_load5(struct pd_msg* m, const struct pd_narc* a, uint32_t i) {
+    memset(m, 0, sizeof *m);
+    uint32_t off, len;
+    if (!pd_narc_member(a, i, &off, &len) || len < 0x10 || len > (1u << 20)) return false;
+    uint8_t* f = malloc(len);
+    uint16_t* codes = malloc(len / 2 * sizeof *codes);
+    size_t cap = len * 2 + 8, used = 0;
+    char* pool = malloc(cap);
+    bool ok = false;
+    uint32_t* offs = NULL;
+    if (!f || !codes || !pool || a->nds->read(a->nds->ctx, off, f, len) != len) goto done;
+    uint32_t count = u16(f, 2), section = u32(f, 0x0C);
+    offs = malloc((count + 1) * sizeof *offs);
+    if (!offs) goto done;
+    for (uint32_t k = 0; k < count; k++) {
+        offs[k] = (uint32_t) used;
+        uint32_t e = section + 4 + k * 8;
+        if (e + 8 > len) { pool[used++] = 0; continue; }
+        uint32_t lo = section + u32(f, e), n = u16(f, e + 4);
+        if (n == 0 || lo + n * 2 > len) { pool[used++] = 0; continue; }
+        for (uint32_t j = 0; j < n; j++) codes[j] = (uint16_t) u16(f, lo + j * 2);
+        uint32_t key = codes[n - 1] ^ 0xFFFFu;
+        for (uint32_t j = n; j-- > 0;) {
+            codes[j] ^= (uint16_t) key;
+            key = ((key >> 3) | (key << 13)) & 0xFFFF;
+        }
+        for (uint32_t j = 0; j < n && used + 4 < cap; j++) {
+            unsigned c = codes[j];
+            if (c == 0xFFFF) break;
+            if (c == 0xFFFE) pool[used++] = '\n';
+            else if (c == 0xF000) {
+                j += 2 + (j + 2 < n ? codes[j + 2] : 0);
+            } else if (c == 0xF100) {
+                uint64_t bits = 0;
+                int have = 0;
+                bool done = false;
+                for (j++; j < n && !done; j++) {
+                    bits |= (uint64_t) codes[j] << have;
+                    have += 16;
+                    while (have >= 9) {
+                        unsigned ch = bits & 0x1FF;
+                        bits >>= 9;
+                        have -= 9;
+                        if (ch == 0x1FF || used + 4 >= cap) { done = true; break; }
+                        used += put_utf8(pool + used, ch);
+                    }
+                }
+                break;
+            } else used += put_utf8(pool + used, c);
+        }
+        pool[used++] = 0;
+    }
+    offs[count] = (uint32_t) used;
+    char* shrunk = realloc(pool, used ? used : 1);
+    m->count = count;
+    m->off = offs;
+    m->pool = shrunk ? shrunk : pool;
+    m->poolBytes = (uint32_t) used;
+    offs = NULL;
+    pool = NULL;
+    ok = true;
+done:
+    free(f);
+    free(codes);
+    free(offs);
+    free(pool);
+    return ok;
+}
+
 void pd_msg_free(struct pd_msg* m) {
     free(m->off);
     free(m->pool);

@@ -107,8 +107,12 @@ int main(void) {
     }
     printf("icon palettes: %d\n", a->palCount);
 
-    const int sp[] = {1, 16, 155, 493, 494};
-    for (size_t i = 0; i < sizeof sp / sizeof *sp; i++) printf("species %d = \"%s\"\n", sp[i], pd_ds_species_name(a, sp[i]));
+    const bool g5 = pd_ds_game_gen5(game);
+    const int sp4[] = {1, 16, 155, 493, 494};
+    const int sp5[] = {1, 495, 498, 501, 494, 649};
+    const int* sp = g5 ? sp5 : sp4;
+    const size_t nsp = g5 ? sizeof sp5 / sizeof *sp5 : sizeof sp4 / sizeof *sp4;
+    for (size_t i = 0; i < nsp; i++) printf("species %d = \"%s\"\n", sp[i], pd_ds_species_name(a, sp[i]));
     const int mv[] = {33, 43, 108};
     for (size_t i = 0; i < sizeof mv / sizeof *mv; i++) printf("move %d = \"%s\"\n", mv[i], pd_ds_move_name(a, mv[i]));
     const int it[] = {1, 17};
@@ -118,31 +122,52 @@ int main(void) {
            tNames - tOpen, tNames - t0, pd_ds_names_ram(a, 0), pd_ds_names_ram(a, 1), pd_ds_names_ram(a, 2));
 
     CHECK(!strcmp(pd_ds_species_name(a, 1), "BULBASAUR") || !strcmp(pd_ds_species_name(a, 1), "Bulbasaur"), "species 1");
-    for (size_t i = 0; i < sizeof sp / sizeof *sp - 1; i++) CHECK(printable(pd_ds_species_name(a, sp[i])), "species %d", sp[i]);
+    for (size_t i = 0; i < (g5 ? nsp : nsp - 1); i++) CHECK(printable(pd_ds_species_name(a, sp[i])), "species %d", sp[i]);
     for (size_t i = 0; i < sizeof mv / sizeof *mv; i++) CHECK(printable(pd_ds_move_name(a, mv[i])), "move %d", mv[i]);
     for (size_t i = 0; i < sizeof it / sizeof *it; i++) CHECK(printable(pd_ds_item_name(a, it[i])), "item %d", it[i]);
-    CHECK(!strcasecmp(pd_ds_species_name(a, 155), "CYNDAQUIL"), "155 is Cyndaquil");
-    CHECK(!strcasecmp(pd_ds_species_name(a, 16), "PIDGEY"), "16 is Pidgey");
-    CHECK(!strcasecmp(pd_ds_move_name(a, 33), "TACKLE"), "move 33");
-    CHECK(!strcasecmp(pd_ds_move_name(a, 108), "SMOKESCREEN"), "move 108");
-    CHECK(!strcasecmp(pd_ds_item_name(a, 1), "MASTER BALL"), "item 1");
-    CHECK(!strcasecmp(pd_ds_item_name(a, 17), "POTION"), "item 17");
+    if (g5) {
+        CHECK(!strcasecmp(pd_ds_species_name(a, 494), "VICTINI"), "494 is Victini");
+        CHECK(!strcasecmp(pd_ds_species_name(a, 495), "SNIVY"), "495 is Snivy");
+        CHECK(!strcasecmp(pd_ds_species_name(a, 498), "TEPIG"), "498 is Tepig");
+        CHECK(!strcasecmp(pd_ds_species_name(a, 501), "OSHAWOTT"), "501 is Oshawott");
+        CHECK(!strcasecmp(pd_ds_species_name(a, 649), "GENESECT"), "649 is Genesect");
+        CHECK(!strcasecmp(pd_ds_move_name(a, 33), "TACKLE"), "move 33");
+        CHECK(!strcasecmp(pd_ds_item_name(a, 17), "POTION"), "item 17");
+        CHECK(!strcasecmp(pd_ds_item_name(a, 1), "MASTER BALL"), "item 1");
+        CHECK(pd_ds_growth(a, 25) == 0 && pd_ds_growth(a, 143) == 5 && pd_ds_growth(a, 1) == 3 && pd_ds_growth(a, 494) == 5 &&
+                  pd_ds_growth(a, 649) == 5 && pd_ds_growth(a, 495) == 3,
+              "growth rates %d %d %d %d %d %d", pd_ds_growth(a, 25), pd_ds_growth(a, 143), pd_ds_growth(a, 1), pd_ds_growth(a, 494),
+              pd_ds_growth(a, 649), pd_ds_growth(a, 495));
+        CHECK(pd_ds_growth(a, 0) == -1 && pd_ds_growth(a, 650) == -1, "growth out of range");
+        CHECK(pd_ds_level_from_exp(a, 25, 1000) == 10 && pd_ds_level_from_exp(a, 1, 1059860) == 100 && pd_ds_level_from_exp(a, 143, 1249999) == 99,
+              "levels from EXP");
+    } else {
+        CHECK(!strcasecmp(pd_ds_species_name(a, 155), "CYNDAQUIL"), "155 is Cyndaquil");
+        CHECK(!strcasecmp(pd_ds_species_name(a, 16), "PIDGEY"), "16 is Pidgey");
+        CHECK(!strcasecmp(pd_ds_move_name(a, 33), "TACKLE"), "move 33");
+        CHECK(!strcasecmp(pd_ds_move_name(a, 108), "SMOKESCREEN"), "move 108");
+        CHECK(!strcasecmp(pd_ds_item_name(a, 1), "MASTER BALL"), "item 1");
+        CHECK(!strcasecmp(pd_ds_item_name(a, 17), "POTION"), "item 17");
 
-    CHECK(pd_ds_growth(a, 25) == 0 && pd_ds_growth(a, 143) == 5 && pd_ds_growth(a, 94) == 3 && pd_ds_growth(a, 1) == 3,
-          "growth rates %d %d %d %d", pd_ds_growth(a, 25), pd_ds_growth(a, 143), pd_ds_growth(a, 94), pd_ds_growth(a, 1));
-    CHECK(pd_ds_growth(a, 0) == -1 && pd_ds_growth(a, 494) == -1, "growth out of range");
+        CHECK(pd_ds_growth(a, 25) == 0 && pd_ds_growth(a, 143) == 5 && pd_ds_growth(a, 94) == 3 && pd_ds_growth(a, 1) == 3,
+              "growth rates %d %d %d %d", pd_ds_growth(a, 25), pd_ds_growth(a, 143), pd_ds_growth(a, 94), pd_ds_growth(a, 1));
+        CHECK(pd_ds_growth(a, 0) == -1 && pd_ds_growth(a, 494) == -1, "growth out of range");
+    }
 
     double t1 = now();
     uint32_t icon[PD_DS_ICON * PD_DS_ICON];
     const char* dir = getenv("PD_DS_ICONS");
-    const int ic[] = {16, 155, 1, 493};
-    for (size_t i = 0; i < sizeof ic / sizeof *ic; i++) {
+    const int ic4[] = {16, 155, 1, 493};
+    const int ic5[] = {495, 498, 501, 649, 494, 1, 16};
+    const int* ic = g5 ? ic5 : ic4;
+    const size_t nic = g5 ? sizeof ic5 / sizeof *ic5 : sizeof ic4 / sizeof *ic4;
+    for (size_t i = 0; i < nic; i++) {
         bool got = pd_ds_icon(a, ic[i], false, icon);
         CHECK(got, "icon %d", ic[i]);
         int opaque = 0;
         for (int k = 0; k < PD_DS_ICON * PD_DS_ICON; k++) opaque += (icon[k] >> 24) != 0;
         CHECK(!got || opaque > 100, "icon %d has %d opaque pixels", ic[i], opaque);
-        if (got && dir && (ic[i] == 16 || ic[i] == 155)) {
+        if (got && dir && (g5 || ic[i] == 16 || ic[i] == 155)) {
             char tag[32];
             snprintf(tag, sizeof tag, "icon_%d", ic[i]);
             write_icon(dir, tag, icon);
@@ -150,8 +175,8 @@ int main(void) {
     }
     CHECK(pd_ds_icon(a, 0, true, icon), "egg icon");
     if (dir) write_icon(dir, "icon_egg", icon);
-    CHECK(!pd_ds_icon(a, 0, false, icon) && !pd_ds_icon(a, 495, false, icon), "out of range refused");
-    printf("5 icons: %.2f ms\n", now() - t1);
+    CHECK(!pd_ds_icon(a, 0, false, icon) && !pd_ds_icon(a, g5 ? 651 : 495, false, icon), "out of range refused");
+    printf("%zu icons: %.2f ms\n", nic + 1, now() - t1);
 
     const char* savePath = getenv("PD_DS_SAVE");
     if (savePath && *savePath) {

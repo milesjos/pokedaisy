@@ -1,4 +1,4 @@
-// A DS cart's file system, NARC archives and Gen 4 message files read through a callback, never loaded whole: the app's
+// A DS cart's file system, NARC archives and Gen 4 and 5 message files read through a callback, never loaded whole: the app's
 // NdsArt.file / Narc and Gen4Text (companion/data), ported. Nothing of the cart's text or art is bundled.
 #ifndef PD_NDS_H
 #define PD_NDS_H
@@ -45,6 +45,8 @@ struct pd_msg {
 
 // Reads member i of a (a message file) and decodes it; false when it isn't one. Free with pd_msg_free.
 bool pd_msg_load(struct pd_msg* m, const struct pd_narc* a, uint32_t i);
+// The same for a Gen 5 (Black / White) message file: sections, lines XOR-keyed backwards, UTF-16 codes (Gen5Text.lines).
+bool pd_msg_load5(struct pd_msg* m, const struct pd_narc* a, uint32_t i);
 void pd_msg_free(struct pd_msg* m);
 // Line n (0-based), or "" out of range.
 const char* pd_msg_line(const struct pd_msg* m, uint32_t n);

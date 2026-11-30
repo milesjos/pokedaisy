@@ -5,8 +5,6 @@
 #include "pd_ds_art_tables.h"
 #include "pd_experience.h"
 
-#define EGG 494
-#define ICON_BASE 7
 
 bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd_ds_game game) {
     memset(a, 0, sizeof *a);
@@ -14,6 +12,9 @@ bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd
     for (int i = 0; i < PD_DS_ICON_CACHE; i++) a->cache[i].key = -1;
     if (!pd_nds_open(&a->nds, read, ctx)) return false;
     a->game = game;
+    a->gen5 = pd_ds_game_gen5(game);
+    a->egg = a->gen5 ? 650 : 494;
+    a->iconBase = 7;
     const char* iconPath;
     const char* msgPath;
     const char* personalPath;
@@ -47,6 +48,21 @@ bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd
         a->bankItems = 344;
         a->palIdx = PD_DS_ICON_PAL_PT;
         break;
+    case PD_DS_BLACK:
+    case PD_DS_WHITE:
+    case PD_DS_BLACK2:
+    case PD_DS_WHITE2: {
+        bool bw2 = game == PD_DS_BLACK2 || game == PD_DS_WHITE2;
+        msgPath = "/a/0/0/2";
+        personalPath = "/a/0/1/6";
+        iconPath = "/a/0/0/7";
+        a->bankSpecies = bw2 ? 90 : 70;
+        a->bankMoves = bw2 ? 403 : a->nds.header[0x0F] == 'J' ? 204 : 203;
+        a->bankItems = bw2 ? 64 : 54;
+        a->palIdx = bw2 ? PD_DS_ICON_PAL_B2W2 : PD_DS_ICON_PAL_BW;
+        a->iconBase = bw2 ? 8 : 7;
+        break;
+    }
     default:
         return false;
     }
@@ -88,7 +104,7 @@ static const char* name(struct pd_ds_art* a, int t, int id) {
     if (!a->loaded[t]) {
         a->loaded[t] = true;
         int bank = t == 0 ? a->bankSpecies : t == 1 ? a->bankMoves : a->bankItems;
-        pd_msg_load(table(a, t), &a->msg, (uint32_t) bank);
+        (a->gen5 ? pd_msg_load5 : pd_msg_load)(table(a, t), &a->msg, (uint32_t) bank);
     }
     return pd_msg_line(table(a, t), (uint32_t) id);
 }
@@ -103,15 +119,15 @@ uint32_t pd_ds_names_ram(const struct pd_ds_art* a, int t) {
 }
 
 bool pd_ds_icon(struct pd_ds_art* a, int species, bool egg, uint32_t* out) {
-    int n = egg ? EGG : species;
-    if (n < 1 || n > EGG) return false;
+    int n = egg ? a->egg : species;
+    if (n < 1 || n > a->egg) return false;
     for (int i = 0; i < PD_DS_ICON_CACHE; i++)
         if (a->cache[i].key == n) {
             memcpy(out, a->cache[i].px, sizeof a->cache[i].px);
             return true;
         }
     uint32_t off, len;
-    if (!pd_narc_member(&a->icons, (uint32_t) (ICON_BASE + n), &off, &len) || len < 0x20 + 512 || len > 4096) return false;
+    if (!pd_narc_member(&a->icons, (uint32_t) (a->iconBase + (a->gen5 ? 2 * n : n)), &off, &len) || len < 0x20 + 512 || len > 4096) return false;
     uint8_t ncgr[4096];
     if (a->nds.read(a->nds.ctx, off, ncgr, len) != len) return false;
     uint32_t o = 0;
@@ -135,11 +151,11 @@ bool pd_ds_icon(struct pd_ds_art* a, int species, bool egg, uint32_t* out) {
 }
 
 int pd_ds_growth(struct pd_ds_art* a, int species) {
-    if (!a->personalOk || species < 1 || species > PD_DS_SPECIES_MAX) return -1;
+    if (!a->personalOk || species < 1 || species > (a->gen5 ? 649 : 493)) return -1;
     if (a->growth[species] == 0xFF) {
         uint32_t off, len;
         uint8_t g;
-        if (!pd_narc_member(&a->personal, (uint32_t) species, &off, &len) || len < 0x14 || a->nds.read(a->nds.ctx, off + 0x13, &g, 1) != 1 || g > 5)
+        if (!pd_narc_member(&a->personal, (uint32_t) species, &off, &len) || len < 0x16 || a->nds.read(a->nds.ctx, off + (a->gen5 ? 0x15 : 0x13), &g, 1) != 1 || g > 5)
             return -1;
         a->growth[species] = g;
     }
