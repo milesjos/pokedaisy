@@ -98,7 +98,7 @@ Tout jeu Game Boy, Game Boy Color ou Game Boy Advance se lance. Le compagnon lit
 
 ## Les jeux DS
 
-HeartGold, SoulSilver et Platinum (USA) apparaissent dans la bibliothèque sous `DS`, avec une page à eux. PokeDaisy ne fait pas tourner les jeux DS lui-même : `PLAY` confie le jeu à TWiLight Menu++, qui doit déjà être installé sur votre 3DS, et le jeu démarre tout de suite, sans menu entre les deux.
+Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2 et White 2 (USA) apparaissent dans la bibliothèque sous `DS`, avec une page à eux. PokeDaisy ne fait pas tourner les jeux DS lui-même : `PLAY` confie le jeu à TWiLight Menu++, qui doit déjà être installé sur votre 3DS, et le jeu démarre tout de suite, sans menu entre les deux.
 
 1. Installez TWiLight Menu++ si ce n'est pas fait. [Son guide](https://wiki.ds-homebrew.com/twilightmenu/) couvre toutes les consoles.
 2. Copiez le fichier `.nds` du jeu dans `sdmc:/roms/nds/`, le dossier où cherche TWiLight Menu++. Il apparaît dans la bibliothèque de PokeDaisy à sa prochaine ouverture.

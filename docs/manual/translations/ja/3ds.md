@@ -94,7 +94,7 @@ PokeDaisyはニンテンドー3DSでも自作アプリ（homebrew）として動
 
 ## DSのゲーム
 
-HeartGold、SoulSilver、Platinum（USA）は、ライブラリの `DS` に専用のページつきで表示されます。PokeDaisyはDSのゲームを自分では動かしません。`PLAY` を押すと、ゲームをTWiLight Menu++に渡します。TWiLight Menu++は先に3DSに入れておく必要があります。ゲームは間にメニューをはさまず、すぐに始まります。
+Diamond、Pearl、Platinum、HeartGold、SoulSilver、Black、White、Black 2、White 2（USA）は、ライブラリの `DS` に専用のページつきで表示されます。PokeDaisyはDSのゲームを自分では動かしません。`PLAY` を押すと、ゲームをTWiLight Menu++に渡します。TWiLight Menu++は先に3DSに入れておく必要があります。ゲームは間にメニューをはさまず、すぐに始まります。
 
 1. TWiLight Menu++をまだ入れていなければ入れます。[公式の手順](https://wiki.ds-homebrew.com/twilightmenu/)に、すべての本体の分があります。
 2. ゲームの `.nds` ファイルを `sdmc:/roms/nds/` にコピーします。TWiLight Menu++が探すフォルダです。次にPokeDaisyを開いたとき、ライブラリに出ます。

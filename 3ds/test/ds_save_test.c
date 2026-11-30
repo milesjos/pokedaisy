@@ -134,9 +134,12 @@ static void put_name5(uint8_t* b, size_t o, const char* s, int chars) {
     if (i < chars) put16(b, o + (size_t) i * 2, 0xFFFF);
 }
 
+static uint16_t buildItem;
+
 static void build_rec(uint8_t* rec, uint32_t pid, uint16_t species, const char* nick, uint32_t exp) {
     uint8_t logical[128] = { 0 }, stored[128];
     put16(logical, 0, species);
+    put16(logical, 2, buildItem);
     put32(logical, 8, exp);
     put16(logical, 32, 85);
     logical[32 + 8] = 15;
@@ -183,7 +186,7 @@ static void seal5(uint8_t* f, uint32_t size, uint32_t checksums, uint32_t csLen,
     (void) size;
 }
 
-static uint8_t* make_gen5(bool b2w2, uint32_t counter0, uint32_t counter1) {
+static uint8_t* make_gen5(bool b2w2, uint32_t counter0, uint32_t counter1, bool preview) {
     uint32_t size = b2w2 ? 0x26000 : 0x24000, cs = b2w2 ? 0x25F00 : 0x23F00, csLen = b2w2 ? 0x94 : 0x8C;
     uint32_t dex = b2w2 ? 0x21400 : 0x21600, tl = b2w2 ? 0xB0 : 0x68, money = b2w2 ? 0x21100 : 0x21200, ml = b2w2 ? 0xF0 : 0xEC;
     uint8_t* f = calloc(1, PD_DS_SAVE_SIZE);
@@ -204,6 +207,20 @@ static uint8_t* make_gen5(bool b2w2, uint32_t counter0, uint32_t counter1) {
     party5(f, 1, 0x00012345u, 649, "G\xE9nesect", 99, 200, 300);
     build_rec(f + 0x400 + 2 * 0x1000 + 5 * 0x88, 0x0ABCDEF1u, 150, "Mewtwo", 1250000);
     build_rec(f + 0x400 + 23 * 0x1000 + 29 * 0x88, 0x11111111u, 1, "Bulb", 64);
+    if (preview) {
+        static const struct { int box, slot; uint16_t species; const char* nick; uint32_t exp; } extra[] = {
+            { 0, 0, 498, "Tepig", 1000 }, { 0, 1, 501, "Oshawott", 8000 }, { 0, 2, 494, "Victini", 125000 },
+            { 0, 3, 570, "Zorua", 64000 }, { 0, 4, 643, "Reshiram", 1059860 }, { 2, 6, 25, "Pika", 100000 },
+        };
+        buildItem = 17;
+        for (size_t i = 0; i < sizeof extra / sizeof extra[0]; i++)
+            build_rec(f + 0x400 + extra[i].box * 0x1000 + extra[i].slot * 0x88, 0x20000u + (uint32_t) i, extra[i].species, extra[i].nick,
+                      extra[i].exp);
+        buildItem = 0;
+        f[0] = 0;
+        party5(f, 2, 0x00033333u, 501, "Oshawott", 30, 70, 70);
+        put32(f, 0x18E00 + 4, 3);
+    }
     memcpy(f + size, f, size);
     seal5(f, size, cs, csLen, tl, money, ml, counter0);
     seal5(f + size, size, cs, csLen, tl, money, ml, counter1);
@@ -240,14 +257,14 @@ static void gen5_checks(void) {
         bool b2 = v == 1;
         uint32_t size = b2 ? 0x26000 : 0x24000;
         enum pd_ds_game g = b2 ? PD_DS_BLACK2 : PD_DS_BLACK;
-        uint8_t* f = make_gen5(b2, 7, 7);
+        uint8_t* f = make_gen5(b2, 7, 7, false);
         CHECK(pd_ds_save_read(f, PD_DS_SAVE_SIZE, g, s), "gen5 reads (%d)", v);
         check5(s, g, b2);
         CHECK(s->half == 0 && s->counter == 0, "valid copy 0 is read");
         CHECK(pd_ds_save_read(f, PD_DS_SAVE_SIZE, b2 ? PD_DS_WHITE2 : PD_DS_WHITE, s), "gen5 reads as the sibling game");
         free(f);
 
-        f = make_gen5(b2, 7, 9);
+        f = make_gen5(b2, 7, 9, false);
         f[0x400 + 10] ^= 1;
         CHECK(pd_ds_save_read(f, PD_DS_SAVE_SIZE, g, s) && s->half == 1, "bad block CRC in copy 0 falls back to copy 1");
         check5(s, g, b2);
@@ -255,25 +272,25 @@ static void gen5_checks(void) {
         CHECK(!pd_ds_save_read(f, PD_DS_SAVE_SIZE, g, s), "both copies bad is refused");
         free(f);
 
-        f = make_gen5(b2, 7, 9);
+        f = make_gen5(b2, 7, 9, false);
         f[(b2 ? 0x25F00 : 0x23F00) + 2] ^= 1;
         CHECK(pd_ds_save_read(f, PD_DS_SAVE_SIZE, g, s) && s->half == 1, "bad table in copy 0 falls back");
         free(f);
 
-        f = make_gen5(b2, 7, 7);
+        f = make_gen5(b2, 7, 7, false);
         f[0x18E00 + 4] = 9;
         CHECK(pd_ds_save_read(f, PD_DS_SAVE_SIZE, g, s) && s->half == 1, "tampered party in copy 0 falls back");
         f[size + 0x18E00 + 4] = 9;
         CHECK(!pd_ds_save_read(f, PD_DS_SAVE_SIZE, g, s), "tampered party in both copies refused");
         free(f);
 
-        f = make_gen5(b2, 7, 7);
+        f = make_gen5(b2, 7, 7, false);
         put32(f, b2 ? 0x21400 : 0x21600, 0);
         put32(f, size + (b2 ? 0x21400 : 0x21600), 0);
         CHECK(!pd_ds_save_read(f, PD_DS_SAVE_SIZE, g, s), "missing Pokedex magic refused");
         free(f);
     }
-    uint8_t* f = make_gen5(false, 7, 7);
+    uint8_t* f = make_gen5(false, 7, 7, false);
     CHECK(!pd_ds_save_read(f, PD_DS_SAVE_SIZE, PD_DS_HEARTGOLD, s), "gen5 file refused as HeartGold");
     CHECK(!pd_ds_save_read(f, PD_DS_SAVE_SIZE, PD_DS_BLACK2, s), "Black file refused as Black 2");
     CHECK(!pd_ds_save_read(f, 1000, PD_DS_BLACK, s), "short gen5 file refused");
@@ -348,6 +365,13 @@ int main(void) {
     unit_checks();
     play_time_check();
     gen5_checks();
+    const char* write5 = getenv("PD_DS_WRITE_GEN5");
+    if (write5 && *write5) {
+        uint8_t* f = make_gen5(false, 7, 7, true);
+        FILE* o = fopen(write5, "wb");
+        if (o) fwrite(f, 1, PD_DS_SAVE_SIZE, o), fclose(o);
+        free(f);
+    }
     const char* path = getenv("PD_DS_SAVE");
     const char* code = getenv("PD_DS_GAME");
     if (path && *path) real_save(path, code && *code ? code : "IPKE");
