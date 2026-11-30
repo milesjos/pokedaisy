@@ -125,7 +125,9 @@ static void setting(struct pd_ui* ui, struct pd_canvas* c, int x, int* y, int w,
     *y += ROW_H;
 }
 
-static const char* auto_zoom_scene_value(int v) {
+static const char* auto_zoom_scene_value(int v, bool zoomed) {
+    // At 1x, KEEP ZOOM and 1x are the same: show 1x, and the row cycles between 1x and NO EXPAND only.
+    if (v == PD_AUTO_ZOOM_KEEP && !zoomed) return "1x";
     return v == PD_AUTO_ZOOM_KEEP ? "KEEP ZOOM" : v == PD_AUTO_ZOOM_ORIGINAL ? "NO EXPAND" : "1x";
 }
 
@@ -134,10 +136,11 @@ static const char* auto_zoom_scene_value(int v) {
 static void auto_zoom_scene_rows(struct pd_ui* ui, struct pd_canvas* c, int x, int* y, int w,
                                  const struct pd_settings* st, const struct pd_host_info* host) {
     if (!host || !host->hasZoomScenes) return;
-    setting(ui, c, x, y, w, SETTING_AUTO_ZOOM_TEXT, "TEXT / SIGNS", auto_zoom_scene_value(st->autoZoomText));
-    setting(ui, c, x, y, w, SETTING_AUTO_ZOOM_MENU, "FULL MENUS", auto_zoom_scene_value(st->autoZoomMenu));
-    setting(ui, c, x, y, w, SETTING_AUTO_ZOOM_BATTLE, "BATTLES", auto_zoom_scene_value(st->autoZoomBattle));
-    setting(ui, c, x, y, w, SETTING_AUTO_ZOOM_OTHER, "TITLE / OTHER", auto_zoom_scene_value(st->autoZoomOther));
+    const bool zoomed = st->zoom > 0;
+    setting(ui, c, x, y, w, SETTING_AUTO_ZOOM_TEXT, "TEXT / SIGNS", auto_zoom_scene_value(st->autoZoomText, zoomed));
+    setting(ui, c, x, y, w, SETTING_AUTO_ZOOM_MENU, "FULL MENUS", auto_zoom_scene_value(st->autoZoomMenu, zoomed));
+    setting(ui, c, x, y, w, SETTING_AUTO_ZOOM_BATTLE, "BATTLES", auto_zoom_scene_value(st->autoZoomBattle, zoomed));
+    setting(ui, c, x, y, w, SETTING_AUTO_ZOOM_OTHER, "TITLE / OTHER", auto_zoom_scene_value(st->autoZoomOther, zoomed));
 }
 
 // A row shown, not tappable (LOAD STATE with none yet, ASPECT N/A).
