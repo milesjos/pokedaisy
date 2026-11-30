@@ -517,9 +517,10 @@ library keys as `@nds/<file>`) but never run in the port: **PLAY** hands the car
 - **The page** (`core/pd_library_ds.c`, A on a DS game): PLAY / PARTY / TRAINER / BOXES, opened and freed with the page.
   The **save** is read by `core/pd_save_ds.c` (HeartGold / SoulSilver, Platinum, Diamond / Pearl: the two copies and
   their footers, CRC16, the shuffled and XOR-ed 136-byte records, the party's extra 100 bytes, trainer block with badges
-  and play time at +0x22 / +0x24 / +0x25 as in PKHeX's `SAV4`), found at `<rom folder>/saves/<name>.sav` or beside the ROM
+  and play time at +0x22 / +0x24 / +0x25 as in PKHeX's `SAV4`), and Black / White, Black 2 / White 2 (`SAV5`'s layout: a 0x24000 / 0x26000 save in two equal copies, a CRC16 per block, the 24 PC boxes at
+  0x400 and a 220-byte party record; play time is hours and minutes, the Unova badges one byte beside the money), found at `<rom folder>/saves/<name>.sav` or beside the ROM
   (`lib_read_ds_save`, read only). The **cart** is read in place by `core/pd_nds.c` (file system, NARC, message files) and
-  `core/pd_ds_art.c` (species / move / item names, the party icons, each species' growth rate from the personal data, which
+  `core/pd_ds_art.c` (species / move / item names (Gen 5: species 1..649), the party icons, each species' growth rate from the personal data, which
   with the Gen 3 experience tables gives a box Pokemon's level): a few small reads per game, nothing bundled. The top
   screen of a highlighted DS game reads the same save and cart lazily once the cursor rests (`read_ds_info`).
 - **Tests**: `make test-ds-save test-ds-art test-twl` (env `PD_DS_SAVE`, `PD_DS_ROM`, `PD_DS_GAME`,

@@ -289,7 +289,8 @@ static void trainer_rows(struct pd_canvas* c, int x, int y, int w, int top) {
     snprintf(text, sizeof text, "%d", s->badgeCount);
     pd_text_fit(c, vx, ry, x + w - 8 - vx, text, PD_VALUE, PD_VALUE_SHADOW);
     ry += 22;
-    pd_text(c, lx, ry + 1, pd_tr(johto ? "JOHTO" : "SINNOH"), PD_MUTED, PD_MUTED_SHADOW);
+    const char* region = pd_ds_game_gen5(s->game) ? "UNOVA" : johto ? "JOHTO" : "SINNOH";
+    pd_text(c, lx, ry + 1, pd_tr(region), PD_MUTED, PD_MUTED_SHADOW);
     pips(c, vx, ry + 1, s->badgeBits[0]);
     if (johto) {
         ry += 20;

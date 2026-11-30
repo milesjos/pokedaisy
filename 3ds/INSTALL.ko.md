@@ -98,7 +98,7 @@ PokeDaisy는 닌텐도 3DS에서도 홈브루 앱으로 실행돼요. 위 화면
 
 ## DS 게임
 
-HeartGold, SoulSilver, Platinum(USA)은 라이브러리의 `DS`에 전용 페이지와 함께 나타나요. PokeDaisy가 DS 게임을 직접 실행하지는 않아요. `PLAY`를 누르면 게임을 TWiLight Menu++에 넘기는데, TWiLight Menu++는 3DS에 미리 설치돼 있어야 해요. 게임은 중간에 메뉴 없이 바로 시작돼요.
+Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, White 2(USA)는 라이브러리의 `DS`에 전용 페이지와 함께 나타나요. PokeDaisy가 DS 게임을 직접 실행하지는 않아요. `PLAY`를 누르면 게임을 TWiLight Menu++에 넘기는데, TWiLight Menu++는 3DS에 미리 설치돼 있어야 해요. 게임은 중간에 메뉴 없이 바로 시작돼요.
 
 1. TWiLight Menu++가 없다면 설치하세요. [공식 안내](https://wiki.ds-homebrew.com/twilightmenu/)에 모든 본체용 방법이 있어요.
 2. 게임의 `.nds` 파일을 `sdmc:/roms/nds/`에 복사해요. TWiLight Menu++가 찾는 폴더예요. 다음에 PokeDaisy를 열면 라이브러리에 나타나요.

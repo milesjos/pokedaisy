@@ -94,7 +94,7 @@ Jedes Game-Boy-, Game-Boy-Color- oder Game-Boy-Advance-Spiel läuft. Der Assiste
 
 ## DS-Spiele
 
-HeartGold, SoulSilver und Platinum (USA) erscheinen in der Bibliothek unter `DS`, mit einer eigenen Seite. PokeDaisy führt DS-Spiele nicht selbst aus: `PLAY` übergibt das Spiel an TWiLight Menu++, das schon auf deinem 3DS installiert sein muss, und das Spiel startet sofort, ohne Menü dazwischen.
+Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2 und White 2 (USA) erscheinen in der Bibliothek unter `DS`, mit einer eigenen Seite. PokeDaisy führt DS-Spiele nicht selbst aus: `PLAY` übergibt das Spiel an TWiLight Menu++, das schon auf deinem 3DS installiert sein muss, und das Spiel startet sofort, ohne Menü dazwischen.
 
 1. Installiere TWiLight Menu++, falls noch nicht geschehen. [Die Anleitung dazu](https://wiki.ds-homebrew.com/twilightmenu/) deckt jede Konsole ab.
 2. Kopiere die `.nds`-Datei des Spiels nach `sdmc:/roms/nds/`, den Ordner, in dem TWiLight Menu++ sucht. Sie erscheint beim nächsten Öffnen in der Bibliothek von PokeDaisy.

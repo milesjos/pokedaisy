@@ -2,7 +2,7 @@
 // hand: change those and run `make -C 3ds tables`. The keys the 3DS / Linux code uses, in strcmp order (pd_tr.h).
 #include "pd_tr.h"
 
-const struct pd_tr_entry pd_tr_table[826] = {
+const struct pd_tr_entry pd_tr_table[827] = {
     { "  HACK", { "  HACK", NULL, NULL, NULL, NULL, NULL, NULL } },
     { "  NONE", { "  NONE", "  AUCUN", "  KEINS", "  NESSUNO", "  NINGUNO", "  NENHUM", "  NENHUM" } },
     { "  SHINY", { "  SHINY", "  CHROMATIQUE", "  SCHILLERND", "  CROMATICO", "  VARIOCOLOR", "  BRILHANTE", "  BRILHANTE" } },
@@ -757,6 +757,7 @@ const struct pd_tr_entry pd_tr_table[826] = {
     { "UNDO SAVE", { "UNDO SAVE", "ANNULER SAUV.", "SICHERN RÜCKG.", "ANNULLA SALV.", "DESHACER GUARD.", "DESFAZER SALVAR", "DESFAZER GUARDAR" } },
     { "UNFAVORITE", { "UNFAVORITE", "RETIRER FAVORI", "FAVORIT ENTFERNEN", "TOGLI PREFERITO", "QUITAR FAVORITO", "TIRAR FAVORITO", "TIRAR FAVORITO" } },
     { "UNKNOWN ITEM", { "UNKNOWN ITEM", "OBJET INCONNU", "UNBEKANNTES ITEM", "STRUMENTO IGNOTO", "OBJETO DESCONOCIDO", "ITEM DESCONHECIDO", "ITEM DESCONHECIDO" } },
+    { "UNOVA", { "UNOVA", "UNYS", "EINALL", NULL, "TESELIA", NULL, NULL } },
     { "UNSEEN", { "UNSEEN", "INCONNU", "UNBEKANNT", "IGNOTO", "OCULTO", "OCULTO", "OCULTO" } },
     { "UP DOWN: STEP   L R: PAGE   B: BACK", { "UP DOWN: STEP   L R: PAGE   B: BACK", "HAUT BAS : PAS   L R : PAGE   B : RETOUR", "HOCH RUNTER: SCHRITT   L R: SEITE   B: ZURÜCK", "SU GIÙ: PASSO   L R: PAGINA   B: INDIETRO", "ARRIBA ABAJO: PASO   L R: PÁGINA   B: ATRÁS", "CIMA BAIXO: PASSO   L R: PÁGINA   B: VOLTAR", "CIMA BAIXO: PASSO   L R: PÁGINA   B: VOLTAR" } },
     { "USE", { "USE", "UTILISER", "EINSETZEN", "USA", "USAR", "USAR", "USAR" } },
@@ -830,4 +831,4 @@ const struct pd_tr_entry pd_tr_table[826] = {
     { "x%d  (a stack holds %d)", { "x%d  (a stack holds %d)", "x%d  (une pile en contient %d)", "x%d  (ein Stapel fasst %d)", "x%d  (una pila ne tiene %d)", "x%d  (un montón lleva %d)", "x%d  (uma pilha tem %d)", "x%d  (uma pilha tem %d)" } },
     { "{0}  {1}/6 in the party", { "{0}  {1}/6 in the party", "{0}  {1}/6 dans l'équipe", "{0}  {1}/6 im Team", "{0}  {1}/6 in squadra", "{0}  {1}/6 en el equipo", "{0}  {1}/6 na equipe", "{0}  {1}/6 na equipa" } },
 };
-const int pd_tr_table_count = 826;
+const int pd_tr_table_count = 827;
