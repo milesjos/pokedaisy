@@ -78,7 +78,7 @@ bool pd_narc_open(struct pd_narc* a, const struct pd_nds* n, const char* path) {
     uint8_t h[0x20];
     if (len < sizeof h || n->read(n->ctx, off, h, sizeof h) != sizeof h || memcmp(h, "NARC", 4)) return false;
     uint32_t o = u16(h, 0x0C);
-    if (memcmp(h + o, "BTAF", 4)) return false;
+    if (o + 12 > sizeof h || memcmp(h + o, "BTAF", 4)) return false; // the BTAF header is read from h
     a->nds = n;
     a->fatOff = off + o + 12;
     a->count = u16(h, o + 8);
@@ -116,18 +116,22 @@ bool pd_msg_load(struct pd_msg* m, const struct pd_narc* a, uint32_t i) {
     char* pool = NULL;
     if (a->nds->read(a->nds->ctx, off, f, len) != len) goto done;
     uint32_t count = u16(f, 0), key = u16(f, 2);
-    if (4 + count * 8 > len) goto done;
+    if (4 + (uint64_t) count * 8 > len) goto done;
     offs = malloc((count + 1) * sizeof *offs);
-    size_t cap = len * 2 + 8, used = 0; // a code is 2 bytes and at most 4 bytes of UTF-8 (usually 1-3)
+    // A code is 2 bytes and at most 4 bytes of UTF-8 (usually 1-3). pool[0] is an empty line: a line with no room left
+    // (lines may share their text, so a file can ask for more than this) points there.
+    size_t cap = len * 2 + 8, used = 1;
     pool = malloc(cap);
     if (!offs || !pool) goto done;
+    pool[0] = 0;
     for (uint32_t k = 0; k < count; k++) {
         uint32_t n = k + 1;
         uint32_t x = (765u * n * key) & 0xFFFF;
         x |= x << 16;
         uint32_t lo = u32(f, 4 + k * 8) ^ x, ln = u32(f, 8 + k * 8) ^ x;
+        offs[k] = 0;
+        if (lo > len || ln > len || (uint64_t) lo + (uint64_t) ln * 2 > len || used >= cap) continue;
         offs[k] = (uint32_t) used;
-        if (lo > len || ln > len || lo + ln * 2 > len) { pool[used++] = 0; continue; }
         uint32_t seed = (n * 596947u) & 0xFFFF;
         uint32_t codes = ln;
         for (uint32_t j = 0; j < codes; j++) {
@@ -145,7 +149,7 @@ bool pd_msg_load(struct pd_msg* m, const struct pd_narc* a, uint32_t i) {
             memcpy(pool + used, s, l);
             used += l;
         }
-        pool[used++] = 0;
+        pool[used++] = 0; // room kept by the checks above
     }
     offs[count] = (uint32_t) used;
     char* shrunk = realloc(pool, used ? used : 1);
@@ -180,21 +184,24 @@ bool pd_msg_load5(struct pd_msg* m, const struct pd_narc* a, uint32_t i) {
     if (!pd_narc_member(a, i, &off, &len) || len < 0x10 || len > (1u << 20)) return false;
     uint8_t* f = malloc(len);
     uint16_t* codes = malloc(len / 2 * sizeof *codes);
-    size_t cap = len * 2 + 8, used = 0;
+    size_t cap = len * 2 + 8, used = 1; // pool[0]: the empty line, as in pd_msg_load
     char* pool = malloc(cap);
     bool ok = false;
     uint32_t* offs = NULL;
     if (!f || !codes || !pool || a->nds->read(a->nds->ctx, off, f, len) != len) goto done;
+    pool[0] = 0;
     uint32_t count = u16(f, 2), section = u32(f, 0x0C);
     offs = malloc((count + 1) * sizeof *offs);
     if (!offs) goto done;
     for (uint32_t k = 0; k < count; k++) {
+        offs[k] = 0;
+        uint64_t e = (uint64_t) section + 4 + (uint64_t) k * 8;
+        if (e + 8 > len || used + 4 >= cap) continue;
+        uint64_t lo = (uint64_t) section + u32(f, (size_t) e);
+        uint32_t n = u16(f, (size_t) e + 4);
+        if (n == 0 || lo + (uint64_t) n * 2 > len) continue;
         offs[k] = (uint32_t) used;
-        uint32_t e = section + 4 + k * 8;
-        if (e + 8 > len) { pool[used++] = 0; continue; }
-        uint32_t lo = section + u32(f, e), n = u16(f, e + 4);
-        if (n == 0 || lo + n * 2 > len) { pool[used++] = 0; continue; }
-        for (uint32_t j = 0; j < n; j++) codes[j] = (uint16_t) u16(f, lo + j * 2);
+        for (uint32_t j = 0; j < n; j++) codes[j] = (uint16_t) u16(f, (size_t) lo + j * 2);
         uint32_t key = codes[n - 1] ^ 0xFFFFu;
         for (uint32_t j = n; j-- > 0;) {
             codes[j] ^= (uint16_t) key;
@@ -224,7 +231,7 @@ bool pd_msg_load5(struct pd_msg* m, const struct pd_narc* a, uint32_t i) {
                 break;
             } else used += put_utf8(pool + used, c);
         }
-        pool[used++] = 0;
+        pool[used++] = 0; // the loops stop with 2 bytes or more to spare
     }
     offs[count] = (uint32_t) used;
     char* shrunk = realloc(pool, used ? used : 1);

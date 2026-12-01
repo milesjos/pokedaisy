@@ -42,6 +42,9 @@ static void unit_checks(void) {
     CHECK(pd_ds_game_from_code("IRDF") == PD_DS_WHITE2, "IRDF");
     CHECK(pd_ds_game_gen5(PD_DS_WHITE2) && !pd_ds_game_gen5(PD_DS_PEARL) && !pd_ds_game_gen5(PD_DS_NONE), "gen5 helper");
     CHECK(pd_ds_game_from_code("AGBE") == PD_DS_NONE, "foreign code");
+    CHECK(pd_ds_code_readable("IPKE") && pd_ds_code_readable("IRBO") && pd_ds_code_readable("CPUD"), "Western carts read");
+    CHECK(!pd_ds_code_readable("IPKJ") && !pd_ds_code_readable("IPGK") && !pd_ds_code_readable("IREJ") && !pd_ds_code_readable("IRBK"),
+          "Japanese / Korean carts not read");
 
     uint8_t src[40], enc[40], dec[40];
     for (int i = 0; i < 40; i++) src[i] = (uint8_t) (i * 7 + 1);

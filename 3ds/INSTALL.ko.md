@@ -98,7 +98,7 @@ PokeDaisy는 닌텐도 3DS에서도 홈브루 앱으로 실행돼요. 위 화면
 
 ## DS 게임
 
-Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, White 2(USA)는 라이브러리의 `DS`에 전용 페이지와 함께 나타나요. PokeDaisy가 DS 게임을 직접 실행하지는 않아요. `PLAY`를 누르면 게임을 TWiLight Menu++에 넘기는데, TWiLight Menu++는 3DS에 미리 설치돼 있어야 해요. 게임은 중간에 메뉴 없이 바로 시작돼요.
+Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, White 2는 라이브러리의 `DS`에 전용 페이지와 함께 나타나요. 페이지는 영어, 프랑스어, 독일어, 이탈리아어, 스페인어 게임을 읽어요. 일본어나 한국어 게임도 나타나고 `PLAY`로 시작할 수 있지만, 페이지가 저장 데이터를 읽지는 못해요. PokeDaisy가 DS 게임을 직접 실행하지는 않아요. `PLAY`를 누르면 게임을 TWiLight Menu++에 넘기는데, TWiLight Menu++는 3DS에 미리 설치돼 있어야 해요. 게임은 중간에 메뉴 없이 바로 시작돼요.
 
 1. TWiLight Menu++가 없다면 설치하세요. [공식 안내](https://wiki.ds-homebrew.com/twilightmenu/)에 모든 본체용 방법이 있어요.
 2. 게임의 `.nds` 파일을 `sdmc:/roms/nds/`에 복사해요. TWiLight Menu++가 찾는 폴더예요. 다음에 PokeDaisy를 열면 라이브러리에 나타나요.
@@ -113,7 +113,7 @@ Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, White 2(
 
 페이지는 게임 안에서 마지막으로 저장했을 때의 저장 데이터를 읽어요. 그래서 그 뒤에 잡은 포켓몬은 저장하기 전까지 보이지 않아요. 읽는 건 TWiLight Menu++가 가지고 있는 저장 데이터로, 게임과 이름이 같은 `.sav` 파일이에요. 게임 옆의 `saves` 폴더(또는 바로 옆)에 있어요. PokeDaisy는 읽기만 하고 저장 데이터를 바꾸지 않아요. 이름, 기술, 도구, 아이콘은 내 게임 파일에서 가져오고, 박스에 있는 포켓몬의 레벨은 경험치로 계산해요.
 
-저장 데이터가 아직 없으면 페이지가 그렇게 알려 주고, `PLAY`로는 그대로 게임을 시작할 수 있어요. 게임을 시작하려고 PokeDaisy는 TWiLight Menu++의 설정 하나를 바꾸고, 다음에 PokeDaisy를 열 때 되돌려 놓아요. 게임이 시작되지 않으면 위 화면에 이유가 나와요. 대부분 TWiLight Menu++가 설치돼 있지 않아서예요. PokeDaisy로는 실행했던 방법 그대로, HOME 메뉴나 Homebrew Launcher에서 돌아오세요.
+저장 데이터가 아직 없으면 페이지가 그렇게 알려 주고, `PLAY`로는 그대로 게임을 시작할 수 있어요. 게임을 시작하려고 PokeDaisy는 TWiLight Menu++가 이 게임을 바로 시작하도록 설정을 바꾸고, 다음에 PokeDaisy를 열 때 바꾼 설정을 모두 되돌려 놓아요. 처음 바꾸기 전에는 TWiLight Menu++의 원래 설정을 `sdmc:/_nds/TWiLightMenu/`의 `settings.ini.pokedaisy-backup`에 복사해 둬요. 게임이 시작되지 않으면 위 화면에 이유가 나와요. 대부분 TWiLight Menu++가 설치돼 있지 않아서예요. PokeDaisy로는 실행했던 방법 그대로, HOME 메뉴나 Homebrew Launcher에서 돌아오세요.
 
 ## SD 카드의 어디에 무엇이 있나요
 
@@ -123,6 +123,7 @@ Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, White 2(
 | `sdmc:/3ds/dspfirm.cdc` | 사운드 펌웨어(4단계) |
 | `sdmc:/pokedaisy/roms/` | 내 게임과, 각 게임 옆의 `.sav` |
 | `sdmc:/roms/nds/` | TWiLight Menu++용 내 DS 게임(과 `saves` 안의 저장 데이터) |
+| `sdmc:/_nds/TWiLightMenu/settings.ini.pokedaisy-backup` | PokeDaisy가 처음 DS 게임을 시작하기 전의 TWiLight Menu++ 설정 |
 | `sdmc:/pokedaisy/roms/pokedaisy-backups/` | 실행할 때마다 만드는 세이브 사본, 게임마다 최신 10개 |
 | `sdmc:/pokedaisy/states/` | 세이브 스테이트 |
 | `sdmc:/pokedaisy/cheats/` | 치트, 게임마다 파일 하나 |

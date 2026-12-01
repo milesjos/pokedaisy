@@ -98,7 +98,7 @@ PokeDaisyはニンテンドー3DSでも自作アプリ（homebrew）として動
 
 ## DSのゲーム
 
-Diamond、Pearl、Platinum、HeartGold、SoulSilver、Black、White、Black 2、White 2（USA）は、ライブラリの `DS` に専用のページつきで表示されます。PokeDaisyはDSのゲームを自分では動かしません。`PLAY` を押すと、ゲームをTWiLight Menu++に渡します。TWiLight Menu++は先に3DSに入れておく必要があります。ゲームは間にメニューをはさまず、すぐに始まります。
+Diamond、Pearl、Platinum、HeartGold、SoulSilver、Black、White、Black 2、White 2は、ライブラリの `DS` に専用のページつきで表示されます。ページが読めるのは、英語、フランス語、ドイツ語、イタリア語、スペイン語のゲームです。日本語や韓国語のゲームも表示され、`PLAY` で始められますが、ページはセーブデータを読めません。PokeDaisyはDSのゲームを自分では動かしません。`PLAY` を押すと、ゲームをTWiLight Menu++に渡します。TWiLight Menu++は先に3DSに入れておく必要があります。ゲームは間にメニューをはさまず、すぐに始まります。
 
 1. TWiLight Menu++をまだ入れていなければ入れます。[公式の手順](https://wiki.ds-homebrew.com/twilightmenu/)に、すべての本体の分があります。
 2. ゲームの `.nds` ファイルを `sdmc:/roms/nds/` にコピーします。TWiLight Menu++が探すフォルダです。次にPokeDaisyを開いたとき、ライブラリに出ます。
@@ -113,7 +113,7 @@ Diamond、Pearl、Platinum、HeartGold、SoulSilver、Black、White、Black 2、
 
 ページは、ゲームの中で最後にセーブしたときのセーブデータを読みます。そのため、あとで捕まえたポケモンは、セーブするまで出ません。読むのはTWiLight Menu++が持っているセーブデータで、ゲームと同じ名前の `.sav` です。ゲームの隣の `saves` フォルダ（またはすぐ隣）にあります。PokeDaisyは読むだけで、書きかえることはありません。名前、わざ、道具、アイコンは、あなた自身のゲームファイルから取り、ボックスのポケモンのレベルは経験値から計算します。
 
-セーブデータがまだなければページがそう表示し、`PLAY` でゲームは始められます。ゲームを始めるために、PokeDaisyはTWiLight Menu++の設定を1つ変え、次にPokeDaisyを開いたときに元に戻します。ゲームが始まらないときは、上画面に理由が出ます。多くは、TWiLight Menu++が入っていないことです。PokeDaisyには、起動したときと同じように、HOMEメニューかHomebrew Launcherから戻ってください。
+セーブデータがまだなければページがそう表示し、`PLAY` でゲームは始められます。ゲームを始めるために、PokeDaisyはTWiLight Menu++の設定を、このゲームがひとりでに始まるように変え、次にPokeDaisyを開いたときに、変えた設定をすべて元に戻します。最初に変える前に、TWiLight Menu++の元の設定のコピーを `sdmc:/_nds/TWiLightMenu/` の `settings.ini.pokedaisy-backup` に残します。ゲームが始まらないときは、上画面に理由が出ます。多くは、TWiLight Menu++が入っていないことです。PokeDaisyには、起動したときと同じように、HOMEメニューかHomebrew Launcherから戻ってください。
 
 ## SDカードのどこに何があるか
 
@@ -123,6 +123,7 @@ Diamond、Pearl、Platinum、HeartGold、SoulSilver、Black、White、Black 2、
 | `sdmc:/3ds/dspfirm.cdc` | サウンド用ファームウェア（ステップ4） |
 | `sdmc:/pokedaisy/roms/` | あなたのゲームと、その隣に各ゲームの `.sav` |
 | `sdmc:/roms/nds/` | TWiLight Menu++用のDSのゲーム（と、`saves` の中のそのセーブデータ） |
+| `sdmc:/_nds/TWiLightMenu/settings.ini.pokedaisy-backup` | PokeDaisyが最初にDSのゲームを始める前の、TWiLight Menu++の設定 |
 | `sdmc:/pokedaisy/roms/pokedaisy-backups/` | 起動のたびにとるセーブデータのコピー。ゲームごとに新しい10個 |
 | `sdmc:/pokedaisy/states/` | ステート |
 | `sdmc:/pokedaisy/cheats/` | チート。ゲームごとに1ファイル |

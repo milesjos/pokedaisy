@@ -101,6 +101,8 @@ enum pd_ds_game pd_ds_game_from_code(const char* c) {
 
 bool pd_ds_game_gen5(enum pd_ds_game g) { return g >= PD_DS_BLACK && g <= PD_DS_WHITE2; }
 
+bool pd_ds_code_readable(const char* c) { return c[0] && c[1] && c[2] && c[3] != 'J' && c[3] != 'K'; }
+
 uint16_t pd_ds_crc16(const uint8_t* p, size_t len) {
     uint32_t c = 0xFFFF;
     for (size_t i = 0; i < len; i++) {

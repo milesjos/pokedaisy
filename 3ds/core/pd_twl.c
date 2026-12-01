@@ -5,10 +5,23 @@
 
 #define SECTION "SRLOADER"
 
+// A key to set: [val] ([len] bytes), or NULL to take the key out.
 struct kv {
     const char* key;
     const char* val;
+    size_t len;
 };
+
+// A key's value as [ini] had it: [at] / [len] inside [ini], [had] = 0 when the section had no such key.
+struct old {
+    const char* at;
+    size_t len;
+    int had;
+};
+
+// The keys a launch sets, in the order they're added when missing.
+static const char* const LAUNCH_KEYS[] = { "AUTORUNGAME", "ROM_PATH", "PREVIOUS_USED_DEVICE", "LAUNCH_TYPE" };
+#define LAUNCH_KEY_COUNT 4
 
 struct buf {
     char* p;
@@ -69,13 +82,15 @@ static int in_section(const char* ls, const char* le, int* isHeader) {
     return (size_t) (le - p) >= n + 2 && !strncmp(p + 1, SECTION, n) && p[n + 1] == ']';
 }
 
-static int set_keys(const char* ini, const struct kv* kvs, int n, char* out, size_t cap, char* old, size_t oldCap) {
+// [ini] with each of [kvs] set in [SRLOADER] (or taken out: val NULL); [olds] (n entries, may be NULL) gets the values
+// they had there.
+static int set_keys(const char* ini, const struct kv* kvs, int n, char* out, size_t cap, struct old* olds) {
     int seen[8] = { 0 };
     int found = 0;
     size_t insertAt = 0;
     int crlf = strstr(ini, "\r\n") != NULL;
     const char* eol = crlf ? "\r\n" : "\n";
-    if (old && oldCap) old[0] = 0;
+    if (olds) memset(olds, 0, (size_t) n * sizeof *olds);
 
     int inSec = 0;
     for (const char* ls = ini; *ls;) {
@@ -95,12 +110,12 @@ static int set_keys(const char* ini, const struct kv* kvs, int n, char* out, siz
             int hit = ka >= 0 ? match(ls, ka, kl, kvs, n) : -1;
             if (hit >= 0) {
                 seen[hit] = 1;
-                if (hit == 0 && old && oldCap) {
+                if (olds) {
                     size_t vl = (size_t) (le - ls) - va;
                     while (vl && (ls[va + vl - 1] == ' ' || ls[va + vl - 1] == '\t')) vl--;
-                    if (vl + 1 > oldCap) vl = oldCap - 1;
-                    memcpy(old, ls + va, vl);
-                    old[vl] = 0;
+                    olds[hit].at = ls + va;
+                    olds[hit].len = vl;
+                    olds[hit].had = 1;
                 }
             }
             for (const char* q = ls; q < le; q++)
@@ -114,18 +129,19 @@ static int set_keys(const char* ini, const struct kv* kvs, int n, char* out, siz
 
     struct buf b = { out, cap, 0, 0 };
     size_t total = strlen(ini);
-    int inserted = 0;
+    int inserted = 0, toAdd = 0;
+    for (int i = 0; i < n; i++) toAdd += !seen[i] && kvs[i].val;
     inSec = 0;
     const char* ls = ini;
     for (;;) {
         if (found && !inserted && (size_t) (ls - ini) == insertAt) {
             inserted = 1;
-            if (insertAt && ini[insertAt - 1] != '\n') puts_(&b, eol);
+            if (toAdd && insertAt && ini[insertAt - 1] != '\n') puts_(&b, eol);
             for (int i = 0; i < n; i++) {
-                if (seen[i]) continue;
+                if (seen[i] || !kvs[i].val) continue;
                 puts_(&b, kvs[i].key);
                 puts_(&b, " = ");
-                puts_(&b, kvs[i].val);
+                put(&b, kvs[i].val, kvs[i].len);
                 puts_(&b, eol);
             }
         }
@@ -138,23 +154,26 @@ static int set_keys(const char* ini, const struct kv* kvs, int n, char* out, siz
         size_t kl, va;
         int ka = inSec && !header ? split_line(ls, le, &kl, &va) : -1;
         int hit = ka >= 0 ? match(ls, ka, kl, kvs, n) : -1;
-        if (hit >= 0) {
+        if (hit >= 0 && !kvs[hit].val) {
+            // taken out: the line and its line end
+        } else if (hit >= 0) {
             put(&b, ls, va);
-            puts_(&b, kvs[hit].val);
+            put(&b, kvs[hit].val, kvs[hit].len);
             put(&b, le, (size_t) (next - le));
         } else {
             put(&b, ls, (size_t) (next - ls));
         }
         ls = next;
     }
-    if (!found) {
+    if (!found && toAdd) {
         if (total && ini[total - 1] != '\n') puts_(&b, eol);
         puts_(&b, "[" SECTION "]");
         puts_(&b, eol);
         for (int i = 0; i < n; i++) {
+            if (!kvs[i].val) continue;
             puts_(&b, kvs[i].key);
             puts_(&b, " = ");
-            puts_(&b, kvs[i].val);
+            put(&b, kvs[i].val, kvs[i].len);
             puts_(&b, eol);
         }
     }
@@ -169,12 +188,51 @@ int pd_twl_rom_path(const char* path, char* out, size_t cap) {
     return n > 0 && (size_t) n < cap;
 }
 
-int pd_twl_launch_ini(const char* ini, const char* romPath, char* out, size_t cap, char* oldAuto, size_t oldCap) {
-    struct kv kvs[] = { { "AUTORUNGAME", "1" }, { "ROM_PATH", romPath }, { "PREVIOUS_USED_DEVICE", "0" }, { "LAUNCH_TYPE", "1" } };
-    return set_keys(ini, kvs, 4, out, cap, oldAuto, oldCap);
+int pd_twl_launch_ini(const char* ini, const char* romPath, char* out, size_t cap, char* restore, size_t restoreCap) {
+    const char* vals[LAUNCH_KEY_COUNT] = { "1", romPath, "0", "1" };
+    struct kv kvs[LAUNCH_KEY_COUNT];
+    for (int i = 0; i < LAUNCH_KEY_COUNT; i++) kvs[i] = (struct kv) { LAUNCH_KEYS[i], vals[i], strlen(vals[i]) };
+    struct old olds[LAUNCH_KEY_COUNT];
+    int n = set_keys(ini, kvs, LAUNCH_KEY_COUNT, out, cap, olds);
+    if (n < 0) return -1;
+    struct buf r = { restore, restoreCap, 0, 0 };
+    for (int i = 0; i < LAUNCH_KEY_COUNT; i++) {
+        puts_(&r, LAUNCH_KEYS[i]);
+        if (olds[i].had) {
+            puts_(&r, "=");
+            put(&r, olds[i].at, olds[i].len);
+        }
+        puts_(&r, "\n");
+    }
+    if (r.over || !restoreCap) return -1;
+    r.p[r.len] = 0;
+    return n;
 }
 
-int pd_twl_restore_ini(const char* ini, const char* oldAuto, char* out, size_t cap) {
-    struct kv kvs[] = { { "AUTORUNGAME", oldAuto && oldAuto[0] ? oldAuto : "0" } };
-    return set_keys(ini, kvs, 1, out, cap, NULL, 0);
+int pd_twl_restore_ini(const char* ini, const char* restore, char* out, size_t cap) {
+    struct kv kvs[LAUNCH_KEY_COUNT];
+    int n = 0, any = 0;
+    for (const char* ls = restore; *ls;) {
+        const char* next;
+        const char* le = line_end(ls, &next);
+        const char* eq = memchr(ls, '=', (size_t) (le - ls));
+        size_t kl = (size_t) ((eq ? eq : le) - ls);
+        for (int i = 0; i < LAUNCH_KEY_COUNT; i++) {
+            if (strlen(LAUNCH_KEYS[i]) != kl || strncmp(ls, LAUNCH_KEYS[i], kl)) continue;
+            any = 1;
+            int dup = 0;
+            for (int k = 0; k < n; k++) dup |= kvs[k].key == LAUNCH_KEYS[i];
+            if (!dup) kvs[n++] = (struct kv) { LAUNCH_KEYS[i], eq ? eq + 1 : NULL, eq ? (size_t) (le - eq - 1) : 0 };
+        }
+        ls = next;
+    }
+    // A file from the first builds held only AUTORUNGAME's old value.
+    if (!any) {
+        const char* le;
+        const char* next;
+        le = line_end(restore, &next);
+        kvs[0] = (struct kv) { "AUTORUNGAME", le > restore ? restore : "0", le > restore ? (size_t) (le - restore) : 1 };
+        n = 1;
+    }
+    return set_keys(ini, kvs, n, out, cap, NULL);
 }

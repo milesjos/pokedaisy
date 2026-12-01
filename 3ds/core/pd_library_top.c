@@ -79,7 +79,7 @@ static void read_ds_info(const struct pd_library_game* g, const struct pd_librar
     uint8_t* file = malloc(PD_DS_SAVE_SIZE + 0x1000);
     struct pd_ds_save* s = malloc(sizeof *s);
     long n = file && s ? h->read_ds_save(h->ctx, g->file, file, PD_DS_SAVE_SIZE + 0x1000) : -1;
-    if (n > 0 && pd_ds_save_read(file, (size_t) n, kind, s)) {
+    if (n > 0 && pd_ds_code_readable(g->code) && pd_ds_save_read(file, (size_t) n, kind, s)) {
         info.fromSave = true;
         snprintf(info.trainer, sizeof info.trainer, "%.31s", s->trainer);
         info.hours = s->playHours;

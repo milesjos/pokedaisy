@@ -41,7 +41,7 @@ bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd
     case PD_DS_DIAMOND:
     case PD_DS_PEARL:
         msgPath = "/msgdata/msg.narc";
-        personalPath = "/poketool/personal/personal.narc";
+        personalPath = game == PD_DS_PEARL ? "/poketool/personal_pearl/personal.narc" : "/poketool/personal/personal.narc";
         iconPath = "/poketool/icongra/poke_icon.narc";
         a->bankSpecies = 362;
         a->bankMoves = 588;
@@ -79,6 +79,7 @@ bool pd_ds_art_open(struct pd_ds_art* a, pd_nds_read_fn read, void* ctx, enum pd
     while (t + 4 <= len && memcmp(nclr + t, "TTLP", 4)) t++;
     if (t + 4 > len) return false;
     uint32_t data = t + 0x18;
+    if (data > len) return false; // TTLP's header runs past the member
     int rows = (int) ((len - data) / 32);
     if (rows > 16) rows = 16;
     for (int p = 0; p < rows; p++)

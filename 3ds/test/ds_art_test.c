@@ -79,12 +79,205 @@ static void level_unit_check(void) {
     free(a);
 }
 
+// --- crafted carts: files that lie about their sizes and offsets must be refused, never read past ---
+
+struct mem { uint8_t* b; size_t len, cap; };
+
+static void mem_put(struct mem* m, size_t at, const void* src, size_t n) {
+    if (at + n > m->cap) {
+        size_t cap = (at + n) * 2;
+        m->b = realloc(m->b, cap);
+        memset(m->b + m->cap, 0, cap - m->cap);
+        m->cap = cap;
+    }
+    memcpy(m->b + at, src, n);
+    if (at + n > m->len) m->len = at + n;
+}
+
+static void mem_u16(struct mem* m, size_t at, uint32_t v) {
+    uint8_t b[2] = { (uint8_t) v, (uint8_t) (v >> 8) };
+    mem_put(m, at, b, 2);
+}
+
+static void mem_u32(struct mem* m, size_t at, uint32_t v) {
+    mem_u16(m, at, v & 0xFFFF);
+    mem_u16(m, at + 2, v >> 16);
+}
+
+static size_t mem_read(void* ctx, uint32_t off, void* buf, size_t len) {
+    const struct mem* m = ctx;
+    if (off >= m->len) return 0;
+    if (len > m->len - off) len = m->len - off;
+    memcpy(buf, m->b + off, len);
+    return len;
+}
+
+// A NARC of [n] members (bytes, sizes); [btafAt] moves its BTAF header offset (0x10 normally).
+static void narc(struct mem* out, const uint8_t* const* members, const size_t* sizes, int n, uint32_t btafAt) {
+    memset(out, 0, sizeof *out);
+    mem_put(out, 0, "NARC", 4);
+    mem_u16(out, 4, 0xFFFE);
+    mem_u16(out, 6, 0x0100);
+    mem_u16(out, 0x0C, btafAt);
+    mem_u16(out, 0x0E, 3);
+    size_t btaf = 0x10, btafLen = 12 + (size_t) n * 8;
+    mem_put(out, btaf, "BTAF", 4);
+    mem_u32(out, btaf + 4, (uint32_t) btafLen);
+    mem_u16(out, btaf + 8, (uint32_t) n);
+    size_t at = 0;
+    for (int i = 0; i < n; i++) {
+        mem_u32(out, btaf + 12 + i * 8, (uint32_t) at);
+        mem_u32(out, btaf + 16 + i * 8, (uint32_t) (at + sizes[i]));
+        at += sizes[i];
+    }
+    size_t btnf = btaf + btafLen;
+    mem_put(out, btnf, "BTNF", 4);
+    mem_u32(out, btnf + 4, 0x10);
+    mem_u32(out, btnf + 8, 4);
+    mem_u16(out, btnf + 12, 0);
+    mem_u16(out, btnf + 14, 1);
+    size_t gmif = btnf + 0x10;
+    mem_put(out, gmif, "GMIF", 4);
+    mem_u32(out, gmif + 4, (uint32_t) (8 + at));
+    at = 0;
+    for (int i = 0; i < n; i++) {
+        mem_put(out, gmif + 8 + at, members[i], sizes[i]);
+        at += sizes[i];
+    }
+    mem_u32(out, 8, (uint32_t) out->len);
+}
+
+// A cart holding /a/0/0/2 and /a/0/0/7 (Black's message and icon archives): [msg] and [icons].
+static void cart(struct mem* c, const struct mem* msg, const struct mem* icons) {
+    memset(c, 0, sizeof *c);
+    // FNT: directories 0xF000 (root) .. 0xF003 (a/0/0), each a main entry then its sub-table.
+    struct mem fnt = { 0 };
+    const char* names[4] = { "a", "0", "0", NULL };
+    size_t sub = 4 * 8;
+    for (int d = 0; d < 4; d++) {
+        mem_u32(&fnt, d * 8, (uint32_t) sub);
+        mem_u16(&fnt, d * 8 + 4, 0);
+        mem_u16(&fnt, d * 8 + 6, d ? 0xF000 + d - 1 : 4);
+        uint8_t e[8];
+        if (names[d]) {
+            e[0] = 0x80 | 1;
+            e[1] = (uint8_t) names[d][0];
+            e[2] = (uint8_t) (0xF001 + d);
+            e[3] = (uint8_t) ((0xF001 + d) >> 8);
+            e[4] = 0;
+            mem_put(&fnt, sub, e, 5);
+            sub += 5;
+        } else {
+            uint8_t f[5] = { 1, '2', 1, '7', 0 };
+            mem_put(&fnt, sub, f, 5);
+            sub += 5;
+        }
+    }
+    uint32_t fntOff = 0x200, fatOff = (uint32_t) (fntOff + ((fnt.len + 3) & ~3u));
+    uint32_t data = fatOff + 16;
+    mem_u32(c, 0x40, fntOff);
+    mem_u32(c, 0x44, (uint32_t) fnt.len);
+    mem_u32(c, 0x48, fatOff);
+    mem_u32(c, 0x4C, 16);
+    mem_put(c, 0x0C, "IRBO", 4);
+    mem_put(c, fntOff, fnt.b, fnt.len);
+    mem_u32(c, fatOff, data);
+    mem_u32(c, fatOff + 4, (uint32_t) (data + msg->len));
+    mem_u32(c, fatOff + 8, (uint32_t) (data + msg->len));
+    mem_u32(c, fatOff + 12, (uint32_t) (data + msg->len + icons->len));
+    mem_put(c, data, msg->b, msg->len);
+    mem_put(c, data + msg->len, icons->b, icons->len);
+    free(fnt.b);
+}
+
+static void crafted_check(void) {
+    // A Gen 5 message file: 3000 lines that all point at one 200-code line of 3-byte characters (more than the pool
+    // holds), and one whose offset wraps past 4 GB.
+    enum { LINES = 3000, CODES = 200 };
+    struct mem m5 = { 0 };
+    mem_u16(&m5, 0, 1);
+    mem_u16(&m5, 2, LINES + 1);
+    mem_u32(&m5, 0x0C, 0x10);
+    size_t text = 0x10 + 4 + (size_t) (LINES + 1) * 8;
+    for (int k = 0; k < LINES; k++) {
+        mem_u32(&m5, 0x10 + 4 + (size_t) k * 8, (uint32_t) (text - 0x10));
+        mem_u16(&m5, 0x10 + 8 + (size_t) k * 8, CODES);
+    }
+    mem_u32(&m5, 0x10 + 4 + (size_t) LINES * 8, 0xFFFFFFE0u);
+    mem_u16(&m5, 0x10 + 8 + (size_t) LINES * 8, 0x10);
+    // Codes stored so that, keyed backwards from the last one (which always decodes to 0xFFFF, the end), every other
+    // one is U+3042.
+    uint16_t raw[CODES];
+    uint32_t keys[CODES];
+    uint32_t k0 = 0x1234;
+    raw[CODES - 1] = (uint16_t) (k0 ^ 0xFFFF);
+    uint32_t kk = k0;
+    for (int j = CODES - 1; j >= 0; j--) {
+        keys[j] = kk;
+        kk = ((kk >> 3) | (kk << 13)) & 0xFFFF;
+    }
+    for (int j = 0; j < CODES - 1; j++) raw[j] = (uint16_t) (0x3042 ^ keys[j]);
+    for (int j = 0; j < CODES; j++) mem_u16(&m5, text + (size_t) j * 2, raw[j]);
+
+    // A Gen 4 message file of 2 lines, the second past the file's end.
+    struct mem m4 = { 0 };
+    mem_u16(&m4, 0, 2);
+    mem_u16(&m4, 2, 0);
+    mem_u32(&m4, 4, 20);
+    mem_u32(&m4, 8, 1);
+    mem_u32(&m4, 12, 0xFFFFFFF0u);
+    mem_u32(&m4, 16, 0x7FFFFFFFu);
+    mem_u16(&m4, 20, 0xFFFF ^ 596947u);
+
+    // An NCLR whose TTLP sits at the member's last bytes (4096: the buffer's size).
+    static uint8_t nclr[4096];
+    memcpy(nclr + 4092, "TTLP", 4);
+
+    const uint8_t* msgs[2] = { m4.b, m5.b };
+    size_t msgSizes[2] = { m4.len, m5.len };
+    const uint8_t* icons[1] = { nclr };
+    size_t iconSizes[1] = { sizeof nclr };
+    struct mem msgNarc, iconNarc, c;
+    narc(&msgNarc, msgs, msgSizes, 2, 0x10);
+    narc(&iconNarc, icons, iconSizes, 1, 0x10);
+    cart(&c, &msgNarc, &iconNarc);
+    struct pd_ds_art* a = calloc(1, sizeof *a);
+    CHECK(!pd_ds_art_open(a, mem_read, &c, PD_DS_BLACK), "TTLP at the member's end refused");
+    CHECK(a->msg.count == 2, "the message archive opened (%u)", a->msg.count);
+    struct pd_msg msg;
+    CHECK(pd_msg_load5(&msg, &a->msg, 1), "gen 5 file loads");
+    CHECK(msg.count == LINES + 1 && msg.poolBytes <= m5.len * 2 + 8, "gen 5 pool kept to its size (%u bytes)", msg.poolBytes);
+    CHECK(!strcmp(pd_msg_line(&msg, LINES), ""), "the wrapping line is empty");
+    CHECK(!strcmp(pd_msg_line(&msg, LINES - 1), ""), "a line with no room left is empty");
+    CHECK(!strncmp(pd_msg_line(&msg, 0), "\xE3\x81\x82\xE3\x81\x82", 6), "the first line decodes");
+    pd_msg_free(&msg);
+    CHECK(pd_msg_load(&msg, &a->msg, 0), "gen 4 file loads");
+    CHECK(msg.count == 2 && !strcmp(pd_msg_line(&msg, 1), ""), "a line past the end is empty");
+    pd_msg_free(&msg);
+
+    // A NARC whose BTAF header offset points past the bytes read with it.
+    struct mem bad, c2;
+    narc(&bad, msgs, msgSizes, 2, 0xFFFF);
+    cart(&c2, &bad, &iconNarc);
+    CHECK(!pd_ds_art_open(a, mem_read, &c2, PD_DS_BLACK), "BTAF offset 0xFFFF refused");
+    CHECK(a->msg.count == 0, "no message archive from it");
+    free(a);
+    free(m5.b);
+    free(m4.b);
+    free(msgNarc.b);
+    free(iconNarc.b);
+    free(c.b);
+    free(bad.b);
+    free(c2.b);
+}
+
 int main(void) {
     level_unit_check();
+    crafted_check();
     const char* rom = getenv("PD_DS_ROM");
     if (!rom || !*rom) {
-        printf("skipped (no PD_DS_ROM)\n");
-        return 0;
+        printf(fails ? "ds_art_test: %d failed (no PD_DS_ROM: cart reads skipped)\n" : "skipped (no PD_DS_ROM)\n", fails);
+        return fails != 0;
     }
     const char* code = getenv("PD_DS_GAME");
     enum pd_ds_game game = pd_ds_game_from_code(code && *code ? code : "IPKE");

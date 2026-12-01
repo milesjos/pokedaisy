@@ -510,10 +510,17 @@ DS games are listed in the library (`.nds` in `sdmc:/pokedaisy/roms/` or in TWiL
 library keys as `@nds/<file>`) but never run in the port: **PLAY** hands the cart to TWiLight Menu++ and the app exits.
 
 - **Launch** (`ctr/twl.c`, `core/pd_twl.c`, `test/twl_test.c`): `twl_launch` edits `sdmc:/_nds/TWiLightMenu/settings.ini`
-  (`AUTORUNGAME`, `ROM_PATH`, `LAUNCH_TYPE`: one section, every other line kept as it was), remembers the old
-  `AUTORUNGAME` in `sdmc:/pokedaisy/twl_autorun_restore.txt`, then jumps to TWiLight Menu++'s title
-  (`APT_DoApplicationJump`, else `NS_RebootToTitle`). `twl_restore` puts the setting back when PokeDaisy next starts. A
-  failure is a notice on the library's top screen (translated through `pd_tr`, lines in `tools/tr_3ds.txt`).
+  (`[SRLOADER]`'s `AUTORUNGAME`, `ROM_PATH`, `PREVIOUS_USED_DEVICE`, `LAUNCH_TYPE`: every other line kept as it was),
+  keeps the player's file once as `settings.ini.pokedaisy-backup`, writes the four keys' old values (or that a key wasn't
+  there) to `sdmc:/pokedaisy/twl_autorun_restore.txt` before the ini changes (an earlier launch's file is kept), writes the
+  ini as `settings.ini.new`, reads it back and renames it over, then jumps to TWiLight Menu++'s title
+  (`APT_DoApplicationJump`, else `NS_RebootToTitle`). `twl_restore` puts all four back (a key PLAY added is taken out)
+  when PokeDaisy next starts. A failure is a notice on the library's top screen (translated through `pd_tr`, lines in
+  `tools/tr_3ds.txt`).
+- **Languages**: the page reads English, French, German, Italian and Spanish carts. Japanese and Korean ones
+  (`pd_ds_code_readable`) show and PLAY, but their page says the save can't be read: their names need kana and Hangul,
+  which neither the Western charmap here nor the port's font has, and their HG / SS text banks are numbered apart
+  (NdsArt.kt's `NAMES_HEARTGOLD_JA` / `_KO`).
 - **The page** (`core/pd_library_ds.c`, A on a DS game): PLAY / PARTY / TRAINER / BOXES, opened and freed with the page.
   The **save** is read by `core/pd_save_ds.c` (HeartGold / SoulSilver, Platinum, Diamond / Pearl: the two copies and
   their footers, CRC16, the shuffled and XOR-ed 136-byte records, the party's extra 100 bytes, trainer block with badges

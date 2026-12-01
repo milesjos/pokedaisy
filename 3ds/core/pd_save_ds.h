@@ -84,6 +84,11 @@ enum pd_ds_game pd_ds_game_from_code(const char* code4);
 
 bool pd_ds_game_gen5(enum pd_ds_game game);
 
+// False for a Japanese or Korean cart (language letter J / K): their names need kana and Hangul, which neither this
+// charmap (Western codes only) nor the 3DS font has, and their HG / SS text banks are numbered apart. Their page and
+// the library's top screen say the save can't be read; PLAY still works.
+bool pd_ds_code_readable(const char* code4);
+
 // GF_CalcCRC16: CRC16-CCITT, poly 0x1021, from 0xFFFF, no reflection.
 uint16_t pd_ds_crc16(const uint8_t* p, size_t len);
 

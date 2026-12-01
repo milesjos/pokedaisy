@@ -77,12 +77,13 @@ bool lib_ds_open(struct pd_library* l, int game) {
     st->kind = kind;
     st->cart.host = h;
     snprintf(st->cart.file, sizeof st->cart.file, "%s", g->file);
-    st->art = pd_ds_art_open(&st->names, cart_read, st, kind);
+    bool readable = pd_ds_code_readable(g->code);
+    st->art = readable && pd_ds_art_open(&st->names, cart_read, st, kind);
     st->save = SAVE_NONE;
     if (h->read_ds_save) {
         uint8_t* file = malloc(PD_DS_SAVE_SIZE + 0x1000);
         long n = file ? h->read_ds_save(h->ctx, g->file, file, PD_DS_SAVE_SIZE + 0x1000) : -1;
-        if (n > 0) st->save = pd_ds_save_read(file, (size_t) n, kind, &st->data) ? SAVE_OK : SAVE_BAD;
+        if (n > 0) st->save = readable && pd_ds_save_read(file, (size_t) n, kind, &st->data) ? SAVE_OK : SAVE_BAD;
         free(file);
     }
     if (st->save == SAVE_OK) st->box = st->data.currentBox;

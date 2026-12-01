@@ -5,13 +5,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../core/pd_tr.h"
 #include "../core/pd_twl.h"
 #include "host.h"
 
 #define TWL_TID 0x0004800453524C41ULL
 #define SETTINGS_INI "sdmc:/_nds/TWiLightMenu/settings.ini"
+#define SETTINGS_NEW SETTINGS_INI ".new"
+// The player's settings.ini as it was before PokeDaisy first changed it; written once, never over.
+#define SETTINGS_BACKUP SETTINGS_INI ".pokedaisy-backup"
 #define RESTORE_FILE "sdmc:/pokedaisy/twl_autorun_restore.txt"
 #define INI_MAX (64 * 1024)
+#define RESTORE_MAX 4096
 
 static char* read_all(const char* path, size_t* len) {
     FILE* f = fopen(path, "rb");
@@ -29,6 +34,10 @@ static char* read_all(const char* path, size_t* len) {
         return NULL;
     }
     buf[n] = 0;
+    if (strlen(buf) != n) { // a NUL inside: the text edits would cut the file short
+        free(buf);
+        return NULL;
+    }
     if (len) *len = n;
     return buf;
 }
@@ -40,23 +49,50 @@ static bool write_all(const char* path, const char* text, size_t len) {
     return fclose(f) == 0 && ok;
 }
 
+static bool exists(const char* path) {
+    FILE* f = fopen(path, "rb");
+    if (f) fclose(f);
+    return f != NULL;
+}
+
+// settings.ini replaced whole: written beside itself, read back, then put in place (the SD card's rename won't replace a
+// file, so the old one goes first). Never left half written.
+static bool write_ini(const char* text, size_t len) {
+    if (!write_all(SETTINGS_NEW, text, len)) {
+        remove(SETTINGS_NEW);
+        return false;
+    }
+    size_t got = 0;
+    char* back = read_all(SETTINGS_NEW, &got);
+    bool same = back && got == len && !memcmp(back, text, len);
+    free(back);
+    if (!same) {
+        remove(SETTINGS_NEW);
+        return false;
+    }
+    remove(SETTINGS_INI);
+    if (rename(SETTINGS_NEW, SETTINGS_INI)) {
+        host_log("twl: settings.ini is in " SETTINGS_NEW " (rename failed)");
+        return false;
+    }
+    return true;
+}
+
 void twl_restore(void) {
+    // A write stopped between taking the old file away and putting the new one in place.
+    if (!exists(SETTINGS_INI) && exists(SETTINGS_NEW)) rename(SETTINGS_NEW, SETTINGS_INI);
     char* saved = read_all(RESTORE_FILE, NULL);
     if (!saved) return;
-    char old[16];
-    snprintf(old, sizeof old, "%s", saved);
-    free(saved);
-    for (char* p = old; *p; p++)
-        if (*p == '\n' || *p == '\r') *p = 0;
     char* ini = read_all(SETTINGS_INI, NULL);
-    char* out = malloc(INI_MAX + 256);
+    char* out = malloc(INI_MAX + RESTORE_MAX);
     if (ini && out) {
-        int n = pd_twl_restore_ini(ini, old, out, INI_MAX + 256);
-        if (n >= 0 && write_all(SETTINGS_INI, out, (size_t) n)) remove(RESTORE_FILE);
-        else host_log("twl: couldn't put AUTORUNGAME back");
-    } else if (!ini) {
-        remove(RESTORE_FILE);
+        int n = pd_twl_restore_ini(ini, saved, out, INI_MAX + RESTORE_MAX);
+        if (n >= 0 && write_ini(out, (size_t) n)) remove(RESTORE_FILE);
+        else host_log("twl: couldn't put TWiLight Menu++'s settings back");
+    } else if (!exists(SETTINGS_INI)) {
+        remove(RESTORE_FILE); // TWiLight Menu++ is gone; one it can't read (too big) keeps the file for later
     }
+    free(saved);
     free(ini);
     free(out);
 }
@@ -75,21 +111,24 @@ static int title_media(void) {
 bool twl_launch(const char* path, char* why, size_t whyLen) {
     char* ini = read_all(SETTINGS_INI, NULL);
     if (!ini) {
-        snprintf(why, whyLen, "DS games need TWiLight Menu++ installed.");
+        snprintf(why, whyLen, "%s", pd_tr("DS games need TWiLight Menu++ installed."));
         return false;
     }
-    char rom[600], old[16];
+    char rom[600];
     char* out = malloc(INI_MAX + 1024);
-    if (!pd_twl_rom_path(path, rom, sizeof rom) || !out) {
+    char* restore = malloc(RESTORE_MAX);
+    if (!pd_twl_rom_path(path, rom, sizeof rom) || !out || !restore) {
         free(ini);
         free(out);
-        snprintf(why, whyLen, "Can't start this game.");
+        free(restore);
+        snprintf(why, whyLen, "%s", pd_tr("Can't start this game."));
         return false;
     }
     if (R_FAILED(amInit())) {
         free(ini);
         free(out);
-        snprintf(why, whyLen, "Can't look for TWiLight Menu++.");
+        free(restore);
+        snprintf(why, whyLen, "%s", pd_tr("Can't look for TWiLight Menu++."));
         return false;
     }
     int media = title_media();
@@ -97,21 +136,25 @@ bool twl_launch(const char* path, char* why, size_t whyLen) {
         amExit();
         free(ini);
         free(out);
-        snprintf(why, whyLen, "DS games need TWiLight Menu++ installed.");
+        free(restore);
+        snprintf(why, whyLen, "%s", pd_tr("DS games need TWiLight Menu++ installed."));
         return false;
     }
-    int n = pd_twl_launch_ini(ini, rom, out, INI_MAX + 1024, old, sizeof old);
+    size_t iniLen = strlen(ini);
+    int n = pd_twl_launch_ini(ini, rom, out, INI_MAX + 1024, restore, RESTORE_MAX);
     bool ok = n >= 0;
-    // The first change remembers AUTORUNGAME as it was; a file left by an earlier launch already has the player's value.
-    FILE* test = fopen(RESTORE_FILE, "rb");
-    if (test) fclose(test);
-    else ok = ok && write_all(RESTORE_FILE, old[0] ? old : "0", strlen(old[0] ? old : "0"));
-    ok = ok && write_all(SETTINGS_INI, out, (size_t) n);
+    // The player's file as it was, kept once beside it.
+    if (ok && !exists(SETTINGS_BACKUP)) ok = write_all(SETTINGS_BACKUP, ini, iniLen);
+    // The first change remembers every key it sets as it was, before settings.ini changes; a file left by an earlier
+    // launch already has the player's values.
+    if (ok && !exists(RESTORE_FILE)) ok = write_all(RESTORE_FILE, restore, strlen(restore));
+    ok = ok && write_ini(out, (size_t) n);
+    free(restore);
     if (!ok) {
         amExit();
         free(ini);
         free(out);
-        snprintf(why, whyLen, "Couldn't change TWiLight Menu++'s settings.");
+        snprintf(why, whyLen, "%s", pd_tr("Couldn't change TWiLight Menu++'s settings."));
         return false;
     }
     Result r = APT_PrepareToDoApplicationJump(0, TWL_TID, (u8) media);
@@ -129,7 +172,7 @@ bool twl_launch(const char* path, char* why, size_t whyLen) {
         twl_restore();
         free(ini);
         free(out);
-        snprintf(why, whyLen, "Couldn't start TWiLight Menu++.");
+        snprintf(why, whyLen, "%s", pd_tr("Couldn't start TWiLight Menu++."));
         return false;
     }
     free(ini);

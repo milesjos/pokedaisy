@@ -98,7 +98,7 @@ Qualquer jogo de Game Boy, Game Boy Color ou Game Boy Advance roda. O companheir
 
 ## Jogos de DS
 
-Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2 e White 2 (USA) aparecem na biblioteca em `DS`, com uma página própria. O PokeDaisy não roda jogos de DS por conta própria: `PLAY` passa o jogo para o TWiLight Menu++, que já precisa estar instalado no seu 3DS, e o jogo abre na hora, sem menu no meio.
+Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2 e White 2 aparecem na biblioteca em `DS`, com uma página própria. A página lê jogos em inglês, francês, alemão, italiano e espanhol; um jogo japonês ou coreano também aparece e `PLAY` abre ele, mas a página dele não consegue ler o save. O PokeDaisy não roda jogos de DS por conta própria: `PLAY` passa o jogo para o TWiLight Menu++, que já precisa estar instalado no seu 3DS, e o jogo abre na hora, sem menu no meio.
 
 1. Instale o TWiLight Menu++, se ainda não tiver. [O guia dele](https://wiki.ds-homebrew.com/twilightmenu/) cobre todos os consoles.
 2. Copie o arquivo `.nds` do jogo para `sdmc:/roms/nds/`, a pasta onde o TWiLight Menu++ procura. Ele aparece na biblioteca do PokeDaisy na próxima vez que ela abrir.
@@ -113,7 +113,7 @@ Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2 e White 2
 
 A página lê o save do jogo do jeito que estava na última vez que você salvou no jogo, então um Pokémon capturado depois não aparece até você salvar. É o save que o TWiLight Menu++ guarda: um `.sav` com o nome do jogo, em uma pasta `saves` ao lado do jogo (ou logo ao lado). O PokeDaisy só lê e nunca muda o save. Nomes, golpes, itens e ícones vêm do seu próprio arquivo do jogo, e o nível de um Pokémon na caixa é calculado pela experiência dele.
 
-Sem save, a página avisa, e `PLAY` ainda abre o jogo. Para abrir o jogo, o PokeDaisy muda uma configuração do TWiLight Menu++ e coloca de volta na próxima vez que o PokeDaisy abrir. Se o jogo não abrir, a tela de cima diz o motivo, quase sempre que o TWiLight Menu++ não está instalado. Volte ao PokeDaisy do jeito que você abriu, pelo menu HOME ou pelo Homebrew Launcher.
+Sem save, a página avisa, e `PLAY` ainda abre o jogo. Para abrir o jogo, o PokeDaisy configura o TWiLight Menu++ para abrir esse jogo sozinho e coloca de volta cada configuração que mudou na próxima vez que o PokeDaisy abrir. Antes da primeira mudança, ele guarda uma cópia das configurações do TWiLight Menu++ do jeito que estavam: `settings.ini.pokedaisy-backup`, em `sdmc:/_nds/TWiLightMenu/`. Se o jogo não abrir, a tela de cima diz o motivo, quase sempre que o TWiLight Menu++ não está instalado. Volte ao PokeDaisy do jeito que você abriu, pelo menu HOME ou pelo Homebrew Launcher.
 
 ## Onde fica cada coisa no cartão SD
 
@@ -123,6 +123,7 @@ Sem save, a página avisa, e `PLAY` ainda abre o jogo. Para abrir o jogo, o Poke
 | `sdmc:/3ds/dspfirm.cdc` | O firmware de áudio (passo 4) |
 | `sdmc:/pokedaisy/roms/` | Seus jogos, e o `.sav` de cada um ao lado |
 | `sdmc:/roms/nds/` | Seus jogos de DS (e os saves deles, em `saves`), para o TWiLight Menu++ |
+| `sdmc:/_nds/TWiLightMenu/settings.ini.pokedaisy-backup` | As configurações do TWiLight Menu++ do jeito que estavam antes do primeiro jogo de DS aberto pelo PokeDaisy |
 | `sdmc:/pokedaisy/roms/pokedaisy-backups/` | Uma cópia de cada save antes de cada início, os 10 mais novos por jogo |
 | `sdmc:/pokedaisy/states/` | Os estados salvos |
 | `sdmc:/pokedaisy/cheats/` | Os cheats, um arquivo por jogo |
