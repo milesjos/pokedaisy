@@ -2504,7 +2504,9 @@ int pk_wide_gb_view(struct mCore* core, const uint32_t* frame, uint32_t* out, st
     // A wild battle's flashes and wipe run on the field with wIsInBattle already set: the pull-in starts with them.
     const struct GbSnap* match = !valid ? NULL : bestSnap == 2 ? &gbGood : &gbSnaps[bestSnap];
     gbLastBattle = battle;
-    gbLastMenu = !battle && !valid;   // a menu screen or the title (the START menu over the field is TEXT, its box up)
+    // A menu screen, or the title: no map and no battle can't tell them apart, so a Game Boy title follows FULL MENUS
+    // (the docs say so). The START menu over the field is TEXT, its box up.
+    gbLastMenu = !battle && !valid;
     gbLastScene = fade ? PK_WIDE_SCENE_FADE
                 : battle ? (valid ? PK_WIDE_SCENE_BATTLE_START : PK_WIDE_SCENE_OFF)
                 : !valid ? PK_WIDE_SCENE_MENU

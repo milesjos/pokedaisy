@@ -153,14 +153,16 @@ class WideCamera {
             else -> autoZoomOther
         }
         if (mode == AutoZoomMode.NO_EXPAND && !flightZoom) {
-            // The game's own picture, no wide margins: a window exactly the frame, at 1x's whole scale.
+            // The game's own picture, no wide margins: a window exactly the frame at 1x's scale, centred on the view
+            // where 1x puts the frame's middle.
             closeOverSince = 0L
             tweenFrom = fit
             tweenTarget = fit
             scale = fit
-            lookX = lookY = 0f
+            lookX = 0f
+            lookY = 0f
             lastNanos = now
-            return Window(0, 0, frameW, frameH, 0f, 0f, fit).also { current = it }
+            return Window(0, 0, frameW, frameH, (vw - frameW * fit) / 2, (vh - frameH * fit) / 2, fit).also { current = it }
         }
         lastNanos = now
         val wantsClose = mode == AutoZoomMode.PULL_IN

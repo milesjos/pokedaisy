@@ -5173,9 +5173,9 @@ static int viewInner(struct mCore* core, const uint32_t* frame, uint32_t* out, s
     // the last window stays, rather than the menu's bars and a zoom pulling in.
     bool flyHold = flyOn && !valid && !battle;
     bool menu = !valid && !battle && !flyHold && menuScreen();
-    // A menu screen opened from a battle (POKéMON, BAG: gMain.inBattle stays set) is part of the battle for the
-    // camera: a battle always pulls in to 1x, and its sub-screens used to read as SCENE_MENU, which AUTO ZOOM IN
-    // OFF leaves zoomed out - the party / bag screen zoomed out and the battle zoomed back in after it.
+    // A menu screen opened from a battle (POKéMON, BAG: gMain.inBattle stays set) reads as SCENE_OFF, not SCENE_MENU
+    // (a host that only reads the scene keeps it with the battle). pk_wide_in_menu() still says menu for it, so AUTO
+    // ZOOM IN's per-screen rows give it the FULL MENUS row's choice, the battle's own screens the BATTLES row's.
     bool inBattle = C[PK_WIDE_GMAIN] && (r8((uint32_t) (C[PK_WIDE_GMAIN] + C[PK_WIDE_INBATTLE_OFF])) & 2);
     lastMode = valid ? PK_WIDE_MODE_MAP : battle ? PK_WIDE_MODE_BATTLE : menu ? PK_WIDE_MODE_MENU : PK_WIDE_MODE_NONE;
     lastBattleWays = 0;

@@ -443,7 +443,10 @@ interface CompanionSettings : StoredCompanionSettings {
     val expandMenusOffered: Boolean get() = false
     val expandMenus: Boolean get() = false
     fun setExpandMenus(on: Boolean) {}
-    /** EXPAND's AUTO ZOOM IN per kind of screen (text boxes / signs, full menus, battles, other screens). */
+
+    /** EXPAND's AUTO ZOOM IN per kind of screen (text boxes / signs, full menus, battles, other screens).
+     * [autoZoomScreens] false: the host can't tell them apart (a DS game on Android), so only the one text row shows. */
+    val autoZoomScreens: Boolean get() = true
     val autoZoomText: AutoZoomMode get() = if (expandZoomOnText) AutoZoomMode.PULL_IN else AutoZoomMode.KEEP
     val autoZoomMenu: AutoZoomMode get() = AutoZoomMode.PULL_IN
     val autoZoomBattle: AutoZoomMode get() = AutoZoomMode.PULL_IN

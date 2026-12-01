@@ -2783,9 +2783,13 @@ fun main(args: Array<String>) {
         // A tile opens its tab with MORE lit; the link opens SETTINGS > TAB BAR.
         Shot("$g-more-open", bw, bh, bd, companion("MORE")) { onNodeWithTag("more-STATES").performClick(); repeat(30) { mainClock.advanceTimeByFrame() } },
         Shot("$g-more-tabbar", bw, bh, bd, companion("MORE")) { onNodeWithTag("more-tab-bar").performClick(); repeat(30) { mainClock.advanceTimeByFrame() } },
-        // ASPECT on EXPAND: its AUTO ZOOM IN row under it.
+        // ASPECT on EXPAND: its AUTO ZOOM rows under it.
         Shot("$g-settings-expand", bw, bh, bd, companion("SETTINGS", expand = true)) {
-            onNodeWithText("AUTO ZOOM IN").performScrollTo()
+            onNodeWithText("AUTO ZOOM: TITLE / OTHER").performScrollTo()
+        },
+        // One AUTO ZOOM row's pick-list.
+        Shot("$g-settings-autozoom", bw, bh, bd, companion("SETTINGS", expand = true)) {
+            onNodeWithText("AUTO ZOOM: BATTLES").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         },
         // A DS game on DSPERATE: ASPECT's EXPAND says it's unavailable there, not NOT YET (GitHub #1064).
         Shot("$g-settings-expand-dsperate", bw, bh, bd, companion("SETTINGS", expand = true, dsperate = true)) {
@@ -4301,7 +4305,10 @@ fun main(args: Array<String>) {
             onNodeWithText("AUTO ZOOM IN").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         },
         Shot("settings-aspect-wide", tw, th, td, activity { withAspect(com.pokedaisy.app.companion.GameAspect.WIDE) { SettingsActivity() } }) {
-            onNodeWithText("AUTO ZOOM IN").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+            onNodeWithText("AUTO ZOOM: TEXT / SIGNS").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        },
+        Shot("settings-autozoom-rows", tw, th, td, activity { withAspect(com.pokedaisy.app.companion.GameAspect.WIDE) { SettingsActivity() } }) {
+            onNodeWithText("AUTO ZOOM: TITLE / OTHER").performScrollTo()
         },
         Shot("settings-shaders", tw, th, td, activity { SettingsActivity() }) {
             onNodeWithText("DISPLAY OPTIONS").performScrollTo().performSemanticsAction(SemanticsActions.OnClick); onNodeWithText("SHADERS").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)

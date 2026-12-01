@@ -2409,10 +2409,15 @@ only keeps a 256x256 ring of tiles in VRAM (`field_camera.c`), so the rest would
   the player's step) or `NO EXPAND` (the game's own frame, no margins: `pk_api_wide_set_view` gets the frame itself,
   as `pd_libretro.c`'s `want_original` does with the canvas). A battle's start, a battle, a menu and a menu screen
   opened from a battle use their own rows: `pk_wide_in_menu()` wins for a battle's POKéMON / BAG (`gMain.inBattle`
-  stays set), so those follow `FULL MENUS`; a title follows `TITLE / OTHER`. `KEEP ZOOM` is skipped while `ZOOM` is
-  `1x`, where it and `1x` are the same. Fades and a picture over the field hold the camera. The old
-  `expand_zoom_on_text` boolean is the migration source for `expand_zoom_text` (OFF = `KEEP ZOOM`). Game Boy reports
-  its battle / menu too (pk_wide_gb.c); DS uses its field bits.
+  stays set), so those follow `FULL MENUS`; a GBA title follows `TITLE / OTHER`, a Game Boy one `FULL MENUS`
+  (pk_wide_gb.c can't tell it from a menu screen: no map, no battle). The rows are labelled `AUTO ZOOM: TEXT / SIGNS`
+  ... in the app (NEW tag `AUTO_ZOOM_SCREENS`). `KEEP ZOOM` is skipped while `ZOOM` is `1x` (the companion, the
+  cores), where it and `1x` are the same; the top-screen Settings has no game and lists all three. Fades and a picture
+  over the field hold the camera. The old `expand_zoom_on_text` boolean is the migration source for
+  `expand_zoom_text` (OFF = `KEEP ZOOM`). Game Boy reports its battle / menu too (pk_wide_gb.c); iOS's DS uses its
+  field bits, while a DS game on Android keeps the one ON / OFF row (`CompanionSettings.autoZoomScreens`,
+  `PokeDaisyActivity.applyAutoZoom`: menus, battles and the rest pull in). `NO EXPAND`'s window is the frame centred
+  where 1x puts it (`WideCamera.frame`).
 - **Leaving a building holds the zoom** (`textUp`, `POPUP_ROWS` / `POPUP_COLS`): the game locks the controls for the
   walk out of the door while the map-name popup is up (even Pallet Town's after the player's house), which read as a
   text box for ~80 frames - a pull-in and a zoom back out at every door. The popup's corner of BG0 (the top-left 14 x

@@ -2,7 +2,7 @@
 // hand: change those and run `make -C 3ds tables`. The keys the 3DS / Linux code uses, in strcmp order (pd_tr.h).
 #include "pd_tr.h"
 
-const struct pd_tr_entry pd_tr_table[827] = {
+const struct pd_tr_entry pd_tr_table[830] = {
     { "  HACK", { "  HACK", NULL, NULL, NULL, NULL, NULL, NULL } },
     { "  NONE", { "  NONE", "  AUCUN", "  KEINS", "  NESSUNO", "  NINGUNO", "  NENHUM", "  NENHUM" } },
     { "  SHINY", { "  SHINY", "  CHROMATIQUE", "  SCHILLERND", "  CROMATICO", "  VARIOCOLOR", "  BRILHANTE", "  BRILHANTE" } },
@@ -34,6 +34,7 @@ const struct pd_tr_entry pd_tr_table[827] = {
     { "(cannot open this folder)", { "(cannot open this folder)", "(impossible d'ouvrir ce dossier)", "(Ordner lässt sich nicht öffnen)", "(impossibile aprire la cartella)", "(no se puede abrir la carpeta)", "(não foi possível abrir a pasta)", "(não foi possível abrir a pasta)" } },
     { ". HOLDS %s", { ". HOLDS %s", ". TIENT %s", ". TRÄGT %s", ". TIENE %s", ". LLEVA %s", ". SEGURA %s", ". SEGURA %s" } },
     { "1ST", { "1ST", "1ER", "1.", "1°", "1.º", "1.", "1." } },
+    { "1x", { "1x", NULL, NULL, NULL, NULL, NULL, NULL } },
     { "2ND", { "2ND", "2E", "2.", "2°", "2.º", "2.", "2." } },
     { "3DS", { "3DS", NULL, NULL, NULL, NULL, NULL, NULL } },
     { "3RD", { "3RD", "3E", "3.", "3°", "3.º", "3.", "3." } },
@@ -325,6 +326,7 @@ const struct pd_tr_entry pd_tr_table[827] = {
     { "Just a moment...", { "Just a moment...", "Un instant...", "Einen Moment...", "Un momento...", "Un momento...", "Só um momento...", "Só um momento..." } },
     { "KANTO", { "KANTO", NULL, NULL, NULL, NULL, NULL, NULL } },
     { "KANTO DEX", { "KANTO DEX", "DEX DE KANTO", "KANTO-DEX", "DEX DI KANTO", "DEX DE KANTO", "DEX DE KANTO", "DEX DE KANTO" } },
+    { "KEEP ZOOM", { "KEEP ZOOM", "GARDER ZOOM", "ZOOM HALTEN", "TIENI ZOOM", "MANTENER ZOOM", "MANTER ZOOM", "MANTER ZOOM" } },
     { "KEY", { "KEY", "RARES", "BASIS", "BASE", "CLAVE", "CHAVE", "CHAVE" } },
     { "KEY ITEMS", { "KEY ITEMS", "OBJETS RARES", "BASIS-ITEMS", "STRUM. BASE", "OBJ. CLAVE", "ITENS-CHAVE", "ITENS-CHAVE" } },
     { "KEYBOARD", { "KEYBOARD", "CLAVIER", "TASTATUR", "TASTIERA", "TECLADO", "TECLADO", "TECLADO" } },
@@ -418,6 +420,7 @@ const struct pd_tr_entry pd_tr_table[827] = {
     { "NO BAG YET", { "NO BAG YET", "PAS ENCORE DE SAC", "NOCH KEIN BEUTEL", "ANCORA NESSUNA BORSA", "AÚN NO HAY MOCHILA", "AINDA SEM MOCHILA", "AINDA SEM MOCHILA" } },
     { "NO BATTLE", { "NO BATTLE", "PAS DE COMBAT", "KEIN KAMPF", "NESSUNA LOTTA", "SIN COMBATE", "SEM BATALHA", "SEM COMBATE" } },
     { "NO BOXES YET", { "NO BOXES YET", "PAS ENCORE DE BOÎTES", "NOCH KEINE BOXEN", "ANCORA NESSUN BOX", "AÚN NO HAY CAJAS", "AINDA SEM CAIXAS", "AINDA SEM CAIXAS" } },
+    { "NO EXPAND", { "NO EXPAND", "SANS ÉTENDRE", "OHNE ERWEITERN", "SENZA ESPANDERE", "SIN AMPLIAR", "SEM EXPANDIR", "SEM EXPANDIR" } },
     { "NO FOE", { "NO FOE", "PAS D'ADVERSAIRE", "KEIN GEGNER", "NESSUN AVVERSARIO", "SIN RIVAL", "SEM OPONENTE", "SEM ADVERSÁRIO" } },
     { "NO FOE ON THE FIELD", { "NO FOE ON THE FIELD", "AUCUN ENNEMI SUR LE TERRAIN", "KEIN GEGNER IM KAMPF", "NESSUN NEMICO IN CAMPO", "NINGÚN ENEMIGO EN CAMPO", "NENHUM OPONENTE EM CAMPO", "NENHUM OPONENTE EM CAMPO" } },
     { "NO GUIDE", { "NO GUIDE", "PAS DE GUIDE", "KEIN GUIDE", "NESSUNA GUIDA", "SIN GUÍA", "SEM GUIA", "SEM GUIA" } },
@@ -831,4 +834,4 @@ const struct pd_tr_entry pd_tr_table[827] = {
     { "x%d  (a stack holds %d)", { "x%d  (a stack holds %d)", "x%d  (une pile en contient %d)", "x%d  (ein Stapel fasst %d)", "x%d  (una pila ne tiene %d)", "x%d  (un montón lleva %d)", "x%d  (uma pilha tem %d)", "x%d  (uma pilha tem %d)" } },
     { "{0}  {1}/6 in the party", { "{0}  {1}/6 in the party", "{0}  {1}/6 dans l'équipe", "{0}  {1}/6 im Team", "{0}  {1}/6 in squadra", "{0}  {1}/6 en el equipo", "{0}  {1}/6 na equipe", "{0}  {1}/6 na equipa" } },
 };
-const int pd_tr_table_count = 827;
+const int pd_tr_table_count = 830;

@@ -77,6 +77,8 @@ import com.pokedaisy.app.core.pkapi.pk_api_wide_set_draw
 import com.pokedaisy.app.core.pkapi.pk_api_wide_skipped
 import com.pokedaisy.app.core.pkapi.pk_api_wide_fault
 import com.pokedaisy.app.core.pkapi.pk_api_wide_wants_close
+import com.pokedaisy.app.core.pkapi.pk_api_wide_in_battle
+import com.pokedaisy.app.core.pkapi.pk_api_wide_in_menu
 import com.pokedaisy.app.core.pkapi.pk_api_wide_scene
 import com.pokedaisy.app.core.pkapi.PK_API_WIDE_MAX_HEIGHT
 import com.pokedaisy.app.core.pkapi.PK_API_WIDE_MAX_WIDTH

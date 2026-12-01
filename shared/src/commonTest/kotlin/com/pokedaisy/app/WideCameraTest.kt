@@ -130,6 +130,9 @@ class WideCameraTest {
         assertEquals(240, native.w)
         assertEquals(160, native.h)
         assertEquals(6.75f, native.scale, 0.001f)
+        // Centred on the view, where 1x puts the frame: (1920 - 240 * 6.75) / 2 = 150 px each side, flush top and bottom.
+        assertEquals(150f, native.offX, 0.001f)
+        assertEquals(0f, native.offY, 0.001f)
         // A field returns to the player's step.
         assertEquals(3f, cam.run(1.5f, start = 3_000_000_000L).scale, 0.001f)
     }

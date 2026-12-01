@@ -683,38 +683,45 @@ private fun setTabs(s: CompanionSettings, tabs: List<String>, changed: (List<Str
 // (BananaDS has EXPAND: only a core without it, DSperate, turns it off.)
 private fun wideOffOnDsperate(s: CompanionSettings): Boolean = s.dsCore != null && !DsCore.hasExpand(s.dsCoreRunning)
 
-/** WIDE on a game it doesn't know yet (it shows as ORIGINAL there). */
 private fun autoZoomLabel(m: AutoZoomMode): String = when (m) {
     AutoZoomMode.PULL_IN -> tk("1x")
     AutoZoomMode.KEEP -> tk("KEEP ZOOM")
     AutoZoomMode.NO_EXPAND -> tk("NO EXPAND")
 }
 
-/** EXPAND's AUTO ZOOM IN per kind of screen. KEEP ZOOM is left out at 1x, where it and 1x are the same. */
+/** EXPAND's AUTO ZOOM IN per kind of screen. KEEP ZOOM is left out at 1x, where it and 1x are the same. A host without
+ * them ([CompanionSettings.autoZoomScreens] false: a DS game on Android) keeps the one ON / OFF row for text boxes. */
 private fun autoZoomRows(
     s: CompanionSettings,
     changed: () -> Unit,
     select: (Selector) -> Unit,
 ): List<SettingRow> {
     if (s.gameAspect != GameAspect.WIDE) return emptyList()
+    if (!s.autoZoomScreens) return listOf(
+        SettingRow(tk("AUTO ZOOM IN"), if (s.expandZoomOnText) tk("ON") else tk("OFF"), setting = SharedSetting.AUTO_ZOOM_IN, labelBadge = s.pictureBadge) {
+            s.setExpandZoomOnText(!s.expandZoomOnText); changed()
+        },
+    )
     val modes = AutoZoomMode.entries.filter { it != AutoZoomMode.KEEP || s.zoomLevel > 0 }
+    val badge = s.pictureBadge ?: NewFeatures.badge(NewFeatures.AUTO_ZOOM_SCREENS)
     fun row(label: String, mode: AutoZoomMode, set: (AutoZoomMode) -> Unit): SettingRow {
         val shown = if (mode == AutoZoomMode.KEEP && s.zoomLevel <= 0) AutoZoomMode.PULL_IN else mode
-        return SettingRow(tk(label), autoZoomLabel(shown), setting = SharedSetting.AUTO_ZOOM_IN) {
-            select(Selector(tk(label), modes.map(::autoZoomLabel), autoZoomLabel(shown)) { l ->
+        return SettingRow(label, autoZoomLabel(shown), setting = SharedSetting.AUTO_ZOOM_IN, labelBadge = badge) {
+            select(Selector(label, modes.map(::autoZoomLabel), autoZoomLabel(shown)) { l ->
                 modes.firstOrNull { autoZoomLabel(it) == l }?.let(set)
                 changed()
             })
         }
     }
     return listOf(
-        row("TEXT / SIGNS", s.autoZoomText, s::setAutoZoomText),
-        row("FULL MENUS", s.autoZoomMenu, s::setAutoZoomMenu),
-        row("BATTLES", s.autoZoomBattle, s::setAutoZoomBattle),
-        row("TITLE / OTHER", s.autoZoomOther, s::setAutoZoomOther),
+        row(tk("AUTO ZOOM: TEXT / SIGNS"), s.autoZoomText, s::setAutoZoomText),
+        row(tk("AUTO ZOOM: FULL MENUS"), s.autoZoomMenu, s::setAutoZoomMenu),
+        row(tk("AUTO ZOOM: BATTLES"), s.autoZoomBattle, s::setAutoZoomBattle),
+        row(tk("AUTO ZOOM: TITLE / OTHER"), s.autoZoomOther, s::setAutoZoomOther),
     )
 }
 
+/** WIDE on a game it doesn't know yet (it shows as ORIGINAL there). */
 private fun wideBadge(s: CompanionSettings, aspect: GameAspect): String? = when {
     aspect != GameAspect.WIDE -> null
     wideOffOnDsperate(s) -> null

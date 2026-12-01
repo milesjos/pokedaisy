@@ -2052,6 +2052,7 @@ class PokeDaisyActivity : Activity(), GameSettingsScope {
             Prefs(this@PokeDaisyActivity).expandMenus = on
             MgbaCore.pkWideMenuWide(on)
         }
+        override val autoZoomScreens get() = !romIsNds   // a DS game has no per-screen read here: the one text row
         override val autoZoomText get() = Prefs(this@PokeDaisyActivity).expandZoomText
         override val autoZoomMenu get() = Prefs(this@PokeDaisyActivity).expandZoomMenu
         override val autoZoomBattle get() = Prefs(this@PokeDaisyActivity).expandZoomBattle
@@ -2644,10 +2645,7 @@ class PokeDaisyActivity : Activity(), GameSettingsScope {
             MgbaCore.pkWideMenuWide(Prefs(this@PokeDaisyActivity).expandMenus)
             wideCamera = view.camera.also {
                 val p = Prefs(this@PokeDaisyActivity)
-                it.autoZoomText = p.expandZoomText
-                it.autoZoomMenu = p.expandZoomMenu
-                it.autoZoomBattle = p.expandZoomBattle
-                it.autoZoomOther = p.expandZoomOther
+                applyAutoZoom(it, p)
                 it.lookAround = p.lookAround
             }
             onWideOff = { runOnUiThread { showHud(com.pokedaisy.app.companion.i18n.tr("EXPAND hit a problem and is off for this game")) } }
@@ -2913,14 +2911,25 @@ class PokeDaisyActivity : Activity(), GameSettingsScope {
             engine.ffMode = p.ffMode
             engine.rewindEntries = rewindEntries(p.rewind)
             applyFieldPrefs(engine)
-            view.camera.let {
-                it.autoZoomText = p.expandZoomText
-                it.autoZoomMenu = p.expandZoomMenu
-                it.autoZoomBattle = p.expandZoomBattle
-                it.autoZoomOther = p.expandZoomOther
-            }
+            applyAutoZoom(view.camera, p)
         }
         syncGameScreen()
+    }
+
+    /** AUTO ZOOM IN onto [camera]. A DS game has only the old ON / OFF row (its menus and battles aren't told apart on
+     * this host): everything but a text box pulls in, as before the per-screen rows. */
+    private fun applyAutoZoom(camera: WideCamera, p: Prefs) {
+        if (romIsNds) {
+            camera.zoomOnText = p.expandZoomOnText
+            camera.autoZoomMenu = AutoZoomMode.PULL_IN
+            camera.autoZoomBattle = AutoZoomMode.PULL_IN
+            camera.autoZoomOther = AutoZoomMode.PULL_IN
+            return
+        }
+        camera.autoZoomText = p.expandZoomText
+        camera.autoZoomMenu = p.expandZoomMenu
+        camera.autoZoomBattle = p.expandZoomBattle
+        camera.autoZoomOther = p.expandZoomOther
     }
 
     private fun applyFieldPrefs(e: EmulatorEngine) {

@@ -766,20 +766,22 @@ class SettingsActivity : ComponentActivity() {
         AutoZoomMode.NO_EXPAND -> tk("NO EXPAND")
     }
 
-    /** EXPAND's AUTO ZOOM IN for every game (the companion's SETTINGS FOR > THIS GAME overrides it). */
+    /** EXPAND's AUTO ZOOM IN for every game (the companion's SETTINGS FOR > THIS GAME overrides it). No game here, so
+     * KEEP ZOOM is always offered: at ZOOM 1x it does what 1x does (the companion leaves it out there). */
     private fun companionAutoZoomRows(): List<SettingRow> {
         if (prefs.gameAspect != com.pokedaisy.app.companion.GameAspect.WIDE) return emptyList()
-        fun row(label: String, now: AutoZoomMode, set: (AutoZoomMode) -> Unit) = SettingRow(tk(label), autoZoomLabel(now)) {
-            selector = Selector(tk(label), AutoZoomMode.entries.map(::autoZoomLabel), autoZoomLabel(now)) { l ->
+        val badge = com.pokedaisy.app.companion.NewFeatures.badge(com.pokedaisy.app.companion.NewFeatures.AUTO_ZOOM_SCREENS)
+        fun row(label: String, now: AutoZoomMode, set: (AutoZoomMode) -> Unit) = SettingRow(label, autoZoomLabel(now), labelBadge = badge) {
+            selector = Selector(label, AutoZoomMode.entries.map(::autoZoomLabel), autoZoomLabel(now)) { l ->
                 AutoZoomMode.entries.firstOrNull { autoZoomLabel(it) == l }?.let(set)
                 revision++
             }
         }
         return listOf(
-            row("TEXT / SIGNS", prefs.expandZoomText) { prefs.expandZoomText = it },
-            row("FULL MENUS", prefs.expandZoomMenu) { prefs.expandZoomMenu = it },
-            row("BATTLES", prefs.expandZoomBattle) { prefs.expandZoomBattle = it },
-            row("TITLE / OTHER", prefs.expandZoomOther) { prefs.expandZoomOther = it },
+            row(tk("AUTO ZOOM: TEXT / SIGNS"), prefs.expandZoomText) { prefs.expandZoomText = it },
+            row(tk("AUTO ZOOM: FULL MENUS"), prefs.expandZoomMenu) { prefs.expandZoomMenu = it },
+            row(tk("AUTO ZOOM: BATTLES"), prefs.expandZoomBattle) { prefs.expandZoomBattle = it },
+            row(tk("AUTO ZOOM: TITLE / OTHER"), prefs.expandZoomOther) { prefs.expandZoomOther = it },
         )
     }
 

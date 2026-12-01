@@ -1533,8 +1533,11 @@ static void zoom_host_update(void) {
 static void canvas_update(bool notify) {
   int w = menuW, h = menuH, scale = 1;
   unsigned fw = gameW ? gameW : (unsigned)baseGW, fh = gameH ? gameH : (unsigned)baseGH;
-  if (!companion && (settings.aspect == PD_ASPECT_ORIGINAL || want_original()) && fw && fh) {
-    // ORIGINAL, or a screen whose AUTO ZOOM IN row says ORIGINAL: the game's own frame, no wide margins.
+  // A GBA game on ORIGINAL, or a screen whose AUTO ZOOM IN row says NO EXPAND: the game's own frame, no wide margins.
+  // A Game Boy game on ORIGINAL keeps the panel's canvas (its Quick Menu is drawn there, never doubled), and takes its
+  // bare frame for NO EXPAND only while the Quick Menu is shut.
+  const bool bare = PD_BE_IS_GBA() ? settings.aspect == PD_ASPECT_ORIGINAL || want_original() : want_original() && !quickOpen;
+  if (!companion && bare && fw && fh) {
     w = (int)fw;
     h = (int)fh;
   } else if (panelW) {

@@ -350,6 +350,8 @@ object NewFeatures {
     const val LOOK_AROUND = "look_around"
     /** SETTINGS > EXPAND MENUS: menu screens wide again (off: plain bars beside them, the default since 1.7.0). */
     const val EXPAND_MENUS = "expand_menus"
+    /** SETTINGS > AUTO ZOOM: one row per kind of screen (text, menus, battles, other), each 1x / KEEP ZOOM / NO EXPAND. */
+    const val AUTO_ZOOM_SCREENS = "auto_zoom_screens"
     /** SETTINGS > BATTLE STYLE: the Gen 5 battle buttons (companion.ui.BattleControlsGen5). */
     const val BATTLE_STYLE = "battle_style"
     /** QUICK MENU > FLASH: the field move from the quick menu (companion.data.Flash); the QUICK MENU row carries it too. */
@@ -496,7 +498,7 @@ object NewFeatures {
         TAB_BAR_PLACE, THEME_COLORS, SETTINGS_FILE, STATES_FOLDER, GAME_SETTINGS, SHINY_HUNT, SPOILER_FREE,
         WILD_PIN, QUICK_HATCH, FOLLOWER_GOLD_SILVER, FOLLOWER_RED_BLUE, HOME_TAB, MISSIONS_TAB,
         CLOUD_SYNC, BUG_REPORTS, RA_PROXY, PC_ITEMS, MAP_OPENS_ON, MAP_ITEMS, QUICK_SOFT_RESET, HUNT_STEP, PC_GAMES,
-        SHINY_ODDS_GIFTS, EXPAND_MENUS,
+        SHINY_ODDS_GIFTS, EXPAND_MENUS, AUTO_ZOOM_SCREENS,
     )
 
     private const val DAYS = 7

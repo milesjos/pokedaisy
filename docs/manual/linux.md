@@ -161,10 +161,10 @@ The core sizes its picture to the screen so the game is always shown at a whole 
 scale further out (3x, 2x), so you see more of the map with the game smaller. `ORIGINAL` shows the game on its own.
 The companion and the quick menu always use the 3x picture.
 
-`AUTO ZOOM IN` (Settings) works as in the app: with a `ZOOM` step chosen, a sign or a conversation steps in to `1x`,
-and it steps back out when the text closes. Battles, the START menu and every other menu screen step in whatever the
-setting says, as in the app, and so do a game's title screen and its name entry. Building interiors are the overworld,
-so nothing steps in there. Turn `AUTO ZOOM IN` off to stay zoomed out through signs and conversations.
+Auto zoom works as in the app: with a `ZOOM` step chosen, a sign or a conversation steps in to `1x`, and it steps
+back out when the text closes. Battles, the START menu and every other menu screen step in too, and so do a game's
+title screen and its name entry. Building interiors are the overworld, so nothing steps in there. Each kind of screen
+has its own row (see ASPECT and ZOOM below), so you can stay zoomed out through any of them.
 
 Fast-forward rebuilds the map as normal play does, so the picture stays sharp out to the edges. When the device
 can't keep up, a frame now and then shows the last picture again instead. After a state load, and all through
@@ -188,7 +188,7 @@ pixels at every step, not resampled with the picture, so it stays as sharp at `1
 sits right under it, `ON` by default: battles, conversations, text boxes and menus ease back in to `1x`, and the
 field eases back out to your step. Each game keeps its own, and a window too small for a step doesn't offer it.
 
-On the GBA and Game Boy cores, `AUTO ZOOM IN` has a row for each kind of screen under it: `TEXT / SIGNS`,
+On the GBA and Game Boy cores, `AUTO ZOOM IN` gives way to a row for each kind of screen: `TEXT / SIGNS`,
 `FULL MENUS`, `BATTLES` and `TITLE / OTHER`. Each is `1x` (pull in to the closest EXPAND step), `KEEP ZOOM` (leave the view exactly where it
 is) or `NO EXPAND` (the game's own screen with no map past its edges, like `ASPECT > ORIGINAL`, while the field goes
 back to `EXPAND` and your step).
@@ -197,7 +197,7 @@ back to `EXPAND` and your step).
 bars. At `2x` the difference is wide: `KEEP ZOOM` leaves the screen at 2x, while `NO EXPAND` shows the game's own
 picture. That's why `KEEP ZOOM` is only offered once a `ZOOM` step above `1x` is chosen; at `1x` the rows are `1x` and
 `NO EXPAND`. Some games draw their START menu over the field, which makes it count as `TEXT / SIGNS`; a full-screen
-party or bag screen counts as `FULL MENUS`.
+party or bag screen counts as `FULL MENUS`, and so does a Game Boy game's title screen.
 
 DS games get the same on the Windows build, drawn by the app's own melonDS engine: the screen sits in the middle of the
 window and the overworld is drawn out to the edges. Battles stay wide too. `ZOOM` steps the whole wide picture out by
