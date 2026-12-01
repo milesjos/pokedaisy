@@ -46,6 +46,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.bb640df7]
 name = "Pocket Monsters - FireRed (Japan) (Rev 1).gba"
@@ -57,6 +59,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.3b2056e9]
 name = "Pocket Monsters - FireRed (Japan).gba"
@@ -68,6 +72,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.8da4601a]
 name = "Pocket Monsters - LeafGreen (Japan) (Rev 1).gba"
@@ -79,6 +85,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.0a48556b]
 name = "Pocket Monsters - LeafGreen (Japan).gba"
@@ -90,6 +98,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.b448a337]
 name = "Pocket Monsters - Ruby (Japan) (Rev 1).gba"
@@ -145,6 +155,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.8c4d3108]
 name = "Pokemon - Edicion Esmeralda (Spain).gba"
@@ -156,6 +168,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.9f08064e]
 name = "Pokemon - Edicion Rojo Fuego (Spain).gba"
@@ -167,6 +181,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.b980fff5]
 name = "Pokemon - Edicion Rubi (Spain) (Rev 1).gba"
@@ -200,6 +216,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.f2c88931]
 name = "Pokemon - Edicion Zafiro (Spain) (Rev 1).gba"
@@ -246,6 +264,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.dd88761c]
 name = "Pokemon - FireRed Version (USA).gba"
@@ -283,6 +303,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.daffecec]
 name = "Pokemon - LeafGreen Version (USA, Europe) (Rev 1).gba"
@@ -417,6 +439,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.a3fdccb1]
 name = "Pokemon - Version Emeraude (France).gba"
@@ -428,6 +452,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.5dc668f6]
 name = "Pokemon - Version Rouge Feu (France).gba"
@@ -439,6 +465,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.9f981f72]
 name = "Pokemon - Version Rubis (France) (Rev 1).gba"
@@ -494,6 +522,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.73a72167]
 name = "Pokemon - Versione Rosso Fuoco (Italy).gba"
@@ -505,6 +535,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.9305e793]
 name = "Pokemon - Versione Rubino (Italy) (Rev 1).gba"
@@ -538,6 +570,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.16974506]
 name = "Pokemon - Versione Verde Foglia (Italy).gba"
@@ -549,6 +583,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.5efe4493]
 name = "Pokemon - Versione Zaffiro (Italy) (Rev 1).gba"
@@ -595,6 +631,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.0c6e325a]
 name = "Pokemon Amethyst (v1.4.3).gba"
@@ -606,6 +644,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.10ef71a7]
 name = "Pokemon Ash Gray (v4.5.3).gba"
@@ -617,6 +657,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.63478921]
 name = "Pokemon Ash Gray Fork Bug Fix (v1.0).gba"
@@ -628,6 +670,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.458c9fad]
 name = "Pokemon Celia's Stupid Romhack (v1.1.4).gba"
@@ -674,6 +718,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.7c8584f5]
 name = "Pokemon Crystal Advance Redux (22-11-25).gba"
@@ -685,6 +731,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.dc343b57]
 name = "Pokemon Dreamstone Mysteries.gba"
@@ -707,6 +755,9 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0xFFF
+itemBallScript = 0x082AAAE2
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.1d230210]
 name = "Pokemon Elite Redux (2.65.4.1b).gba"
@@ -718,6 +769,9 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0xFFF
+itemBallScript = 0x082A9116
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.d6ebe711]
 name = "Pokemon Elysium (v2.5.0) (Part A).gba"
@@ -729,6 +783,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.a4a76614]
 name = "Pokemon Elysium (v2.5.0) (Part B).gba"
@@ -740,6 +796,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.9c31cc4b]
 name = "Pokemon Emerald Imperium (v1.3.1).gba"
@@ -751,6 +809,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.66c1cce7]
 name = "Pokemon Emerald Kaizo (v2.0).gba"
@@ -762,6 +822,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.9dd7c03b]
 name = "Pokemon Emerald Legacy (v1.1.4).gba"
@@ -773,6 +835,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.996d2c02]
 name = "Pokemon Emerald QoL (2026-09-27 build).gba"
@@ -806,6 +870,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.14465a33]
 name = "Pokemon Emerald Seaglass (v3.0).gba"
@@ -817,6 +883,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.9ff1c3ed]
 name = "Pokemon FireRed QoL (2026-09-03 build).gba"
@@ -872,6 +940,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.b9465c5a]
 name = "Pokemon Gaia (v3.2).gba"
@@ -883,6 +953,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.e4ceffe2]
 name = "Pokemon Glazed (v9.2.0).gba"
@@ -894,6 +966,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.01713508]
 name = "Pokemon Heart and Soul (v2.0.6).gba"
@@ -930,6 +1004,8 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 24
 metatileMask = 0x3FF
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.65b16b7c]
 name = "Pokemon Let's Go Eevee (Translation Only).gba"
@@ -941,6 +1017,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.b01198aa]
 name = "Pokemon Let's Go Eevee.gba"
@@ -952,6 +1030,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.f0632b49]
 name = "Pokemon Let's Go Pikachu (Translation Only).gba"
@@ -963,6 +1043,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.25c3d89f]
 name = "Pokemon Let's Go Pikachu.gba"
@@ -974,6 +1056,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.263a1187]
 name = "Pokemon Modern Emerald (v3.6).gba"
@@ -996,6 +1080,9 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 24
 metatileMask = 0x3FF
+itemBallScript = 0x082AA3E1
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.6ea29055]
 name = "Pokemon Monomyth (v1.1).gba"
@@ -1007,6 +1094,9 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 24
 metatileMask = 0x3FF
+itemBallScript = 0x082AA736
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.c17b3cf0]
 name = "Pokemon Monomyth (v1.2).gba"
@@ -1068,6 +1158,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.0ba1cd46]
 name = "Pokemon Quetzal (Alpha 0.8.4) (English).gba"
@@ -1236,6 +1328,8 @@ floorNumOff = -1
 metatileSize = 24
 metatileMask = 0x7FF
 mapSecWide = true
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.6abc86cf]
 name = "Pokemon SoulGold (v1.2) (Alt 1).gba"
@@ -1248,6 +1342,8 @@ floorNumOff = -1
 metatileSize = 24
 metatileMask = 0x7FF
 mapSecWide = true
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.98d5ca7e]
 name = "Pokemon SoulGold (v1.2) (Alt 2).gba"
@@ -1260,6 +1356,8 @@ floorNumOff = -1
 metatileSize = 24
 metatileMask = 0x7FF
 mapSecWide = true
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.283238a6]
 name = "Pokemon SoulGold (v1.2).gba"
@@ -1272,6 +1370,8 @@ floorNumOff = -1
 metatileSize = 24
 metatileMask = 0x7FF
 mapSecWide = true
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.5578ebea]
 name = "Pokemon SoulGold (v1.2.1) (Alt 1).gba"
@@ -1299,6 +1399,8 @@ floorNumOff = -1
 metatileSize = 24
 metatileMask = 0x7FF
 mapSecWide = true
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.b3287af4]
 name = "Pokemon Sword and Shield Ultimate Plus (v1.2.1.2) (Casual Patch).gba"
@@ -1310,6 +1412,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.08e52a1a]
 name = "Pokemon Sword and Shield Ultimate Plus (v1.2.1.2) (Casual and Performance Patch).gba"
@@ -1321,6 +1425,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.7e38c5c5]
 name = "Pokemon Sword and Shield Ultimate Plus (v1.2.1.2) (Performance Patch).gba"
@@ -1332,6 +1438,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.d854eb09]
 name = "Pokemon Sword and Shield Ultimate Plus (v1.2.1.2).gba"
@@ -1370,6 +1478,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.d1920e13]
 name = "Pokemon Unbound (v2.1.1.1) (French).gba"
@@ -1382,6 +1492,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.71677a18]
 name = "Pokemon Unbound (v2.1.1.1) (Italian v7).gba"
@@ -1394,6 +1506,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.fc35fe2e]
 name = "Pokemon Unbound (v2.1.1.1) (Spanish v1.25) (No ZA).gba"
@@ -1406,6 +1520,8 @@ primaryPalettes = 7
 floorNumOff = 26
 metatileSize = 16
 metatileMask = 0x3FF
+hiddenFlagBase = 1000
+hiddenIdWide = false
 
 [rom.4b3d4957]
 name = "Pokemon Unbound (v2.1.1.1).gba"
@@ -1442,6 +1558,9 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+itemBallScript = 0x083030D4
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.57514c53]
 name = "Super Mariomon (v1.2.2).gba"
@@ -1453,6 +1572,9 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+itemBallScript = 0x083030D4
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.cc412549]
 name = "Super Mariomon (v1.3).gba"
@@ -1464,6 +1586,9 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+itemBallScript = 0x0830305A
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.0aa91114]
 name = "Super Mariomon (v1.5.1 Anniversary).gba"
@@ -1475,6 +1600,9 @@ primaryPalettes = 6
 floorNumOff = -1
 metatileSize = 16
 metatileMask = 0x3FF
+itemBallScript = 0x0830DE99
+hiddenFlagBase = 500
+hiddenIdWide = true
 
 [rom.6b1d4a0f]
 name = "Super Mariomon (v1.5.2 Anniversary).gba"
