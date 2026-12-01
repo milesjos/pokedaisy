@@ -1640,6 +1640,23 @@ class PokeDaisyActivity : Activity(), GameSettingsScope {
     /** Proved melonDS features for the loaded DS cart (shared with iOS via [DsWildRates.cartFeatures]). */
     @Volatile private var dsCart = com.pokedaisy.app.companion.data.DsCartFeatures()
 
+    /** EXP SHARE would work on this DS game on melonDS, but its DS CORE is another one ([syncDsExpShare]). */
+    @Volatile private var dsExpOnMelonDs = false
+
+    /** The QoL rows this DS game has on melonDS only, while it runs on DSperate / BananaDS (their grey line says so). */
+    private fun dsMelonDsOnly(): Set<com.pokedaisy.app.companion.SharedSetting> {
+        if (!romIsNds || romBlocked != null || !dsperate) return emptySet()
+        val ids = mutableSetOf<com.pokedaisy.app.companion.SharedSetting>()
+        if (dsExpOnMelonDs) ids += com.pokedaisy.app.companion.SharedSetting.EXP_SHARE
+        if (dsCart.hmFree) ids += com.pokedaisy.app.companion.SharedSetting.NO_HMS_NEEDED
+        if (dsCart.tradeEvo) ids += com.pokedaisy.app.companion.SharedSetting.TRADE_EVOS
+        if (::engine.isInitialized && engine.ndsGameCode.take(3) in DS_TEXT_CODES) {
+            ids += com.pokedaisy.app.companion.SharedSetting.INSTANT_TEXT
+            ids += com.pokedaisy.app.companion.SharedSetting.REUSABLE_TMS
+        }
+        return ids
+    }
+
     /** NO HMS NEEDED on the loaded DS game: a proved cart on melonDS (its code hooks; DSperate shows the row N/A). */
     private fun dsHmKnown() = dsCart.hmFree && romIsNds && !dsperate
 
@@ -1758,6 +1775,7 @@ class PokeDaisyActivity : Activity(), GameSettingsScope {
             if (!coopRefuses()) stored.setExpShare(mode)
         }
         override val expShareSupported get() = currentGameOptions()?.expShareSupported == true
+        override val dsMelonDsOnly get() = dsMelonDsOnly()
         override val expShareModernSupported get() = currentGameOptions()?.expShareModernSupported == true
         override fun setLevelCap(on: Boolean) {
             if (!coopRefuses()) stored.setLevelCap(on)
@@ -2530,6 +2548,10 @@ class PokeDaisyActivity : Activity(), GameSettingsScope {
         romIsNds = nds
         if (::portraitPanel.isInitialized) portraitPanel.ds = nds
         val ndsCode = if (nds) RomIdentity.ndsGameCode(r).orEmpty() else ""
+        // An encrypted DS dump stops on a white screen (no BIOS key to decrypt it): the library asks first, a frontend's
+        // launch gets the reason here.
+        if (nds && runCatching { RomIdentity.ndsSecureAreaEncrypted(r) }.getOrDefault(false))
+            showHud(com.pokedaisy.app.companion.i18n.tr("This DS ROM is encrypted: use a decrypted copy"), millis = 8000)
         dsCheatCode = ndsCode.takeIf { it.length == 4 }
         // Mystery Dungeon: Explorers (Sky C2S*, Time YFT*, Darkness YFY*): played on the DS's lower screen.
         romPmdExplorers = nds && ndsCode.take(3) in setOf("C2S", "YFT", "YFY")
@@ -6210,6 +6232,7 @@ class PokeDaisyActivity : Activity(), GameSettingsScope {
         // Storm Silver have a battle engine of their own, where SPLIT would write HeartGold's BattleContext).
         val hack = romData?.let { com.pokedaisy.app.companion.data.DsWildRates.isBattleHack(it.toOkioPath(), romCode) } ?: true
         val found = com.pokedaisy.app.companion.data.ExpShare.dsFind(romCode, romRev, dsperate, hack)
+        dsExpOnMelonDs = found == null && com.pokedaisy.app.companion.data.ExpShare.dsFind(romCode, romRev, false, hack) != null
         options.setExpFound(found)
         Log.i("pokedaisy", "exp share: ${if (found != null) "found (DS)" else "not found"}")
         applyGameOptions(options)
