@@ -200,20 +200,6 @@ val AREA_MAP_TABLES: Map<Long, AreaMapTables> by lazy {
         0xad252fd3L to AreaMapTables(0x0883937CL, 0x0L, listOf(128, 118, 23, 6, 7, 8, 9, 7, 7, 14, 8, 17, 10, 23, 13, 15, 15, 2, 2, 2, 3, 1, 1, 1, 111, 61, 89, 2, 1, 13, 1, 1, 3, 13), 512, 2048, 6, -1, 16, 0xFFF),
         // Pokemon Radical Red (v4.1).gba
         0xfba55dd8L to AreaMapTables(0x083526A8L, 0x0L, listOf(5, 130, 65, 66, 4, 6, 8, 10, 6, 8, 20, 10, 8, 2, 10, 4, 2, 2, 2, 1, 1, 2, 2, 3, 2, 3, 2, 1, 1, 1, 1, 7, 5, 5, 8, 8, 5, 5, 1, 1, 1, 2, 1), 640, 640, 7, 26, 16, 0x3FF, hiddenFlagBase = 1000),
-        // Pokemon Recharged Emerald (v2.2.5).gba
-        0x22fa2e36L to AreaMapTables(0x08B346B8L, 0x0L, listOf(57, 5, 5, 6, 7, 8, 9, 7, 7, 14, 8, 17, 10, 23, 13, 15, 15, 2, 2, 2, 3, 1, 1, 1, 108, 61, 89, 2, 1, 13, 1, 1, 3, 1), 512, 512, 6, -1, 16, 0x3FF),
-        // Pokemon Recharged Emerald (v2.2.8).gba
-        0x7a807544L to AreaMapTables(0x08B36350L, 0x0L, listOf(57, 5, 5, 6, 7, 8, 9, 7, 7, 14, 8, 17, 10, 23, 13, 15, 15, 2, 2, 2, 3, 1, 1, 1, 108, 61, 89, 2, 1, 13, 1, 1, 3, 1), 512, 512, 6, -1, 16, 0x3FF),
-        // Pokemon Recharged Emerald Rebalanced (v2.2.8).gba
-        0xea67c0a9L to AreaMapTables(0x08B38104L, 0x0L, listOf(57, 5, 5, 6, 7, 8, 9, 7, 7, 14, 8, 17, 10, 23, 13, 15, 15, 2, 2, 2, 3, 1, 1, 1, 108, 61, 89, 2, 1, 13, 1, 1, 3, 1), 512, 512, 6, -1, 16, 0x3FF),
-        // Pokemon Recharged Yellow (v1.8.0).gba
-        0xceffa1f8L to AreaMapTables(0x08A356F0L, 0x0L, listOf(5, 123, 66, 66, 4, 6, 8, 10, 6, 9, 20, 10, 8, 2, 10, 4, 2, 2, 2, 1, 1, 2, 2, 3, 2, 3, 2, 1, 1, 7, 6, 5, 8, 8, 5, 5, 1, 1, 1, 2, 1, 63, 15, 15), 640, 640, 7, 26, 24, 0x3FF),
-        // Pokemon Recharged Yellow (v1.9.0).gba
-        0xe79d5999L to AreaMapTables(0x08A35758L, 0x0L, listOf(5, 123, 66, 66, 4, 6, 8, 10, 6, 9, 20, 10, 8, 2, 10, 4, 2, 2, 2, 1, 1, 2, 2, 3, 2, 3, 2, 1, 1, 7, 6, 5, 8, 8, 5, 5, 1, 1, 1, 2, 1, 63, 15, 15), 640, 640, 7, 26, 24, 0x3FF),
-        // Pokemon Recharged Yellow (v1.9.4).gba
-        0x1ce28628L to AreaMapTables(0x08B16238L, 0x0L, listOf(7, 123, 66, 66, 4, 6, 8, 10, 6, 9, 20, 10, 8, 2, 10, 4, 2, 2, 2, 1, 1, 2, 2, 3, 2, 3, 2, 1, 1, 7, 6, 5, 8, 8, 5, 5, 1, 1, 1, 2, 1, 63, 15, 15), 640, 640, 7, 26, 24, 0x3FF),
-        // Pokemon Recharged Yellow (v1.9.7).gba
-        0xdef0f69eL to AreaMapTables(0x08B3F134L, 0x0L, listOf(7, 123, 66, 66, 4, 6, 8, 10, 6, 9, 20, 10, 8, 2, 10, 4, 2, 2, 2, 1, 1, 2, 2, 3, 2, 3, 2, 1, 1, 7, 6, 5, 8, 8, 5, 5, 1, 1, 1, 2, 1, 63, 15, 15), 640, 640, 7, 26, 24, 0x3FF),
         // Pokemon RecordKeepers (v1.2.1).gba
         0xfc3eb738L to AreaMapTables(0x09316A58L, 0x0L, listOf(19, 58, 5, 5, 6, 7, 8, 9, 7, 7, 14, 8, 17, 10, 23, 13, 15, 15, 2, 2, 2, 3, 1, 1, 1, 108, 61, 89, 2, 1, 13, 1, 1, 3, 1), 512, 512, 6, -1, 16, 0x3FF),
         // Pokemon Rhythm (v1.4.0).gba
@@ -229,7 +215,7 @@ val AREA_MAP_TABLES: Map<Long, AreaMapTables> by lazy {
         // Pokemon SoulGold (v1.2).gba
         0x283238a6L to AreaMapTables(0x09592634L, 0x0L, listOf(67, 6, 9, 6, 6, 36, 11, 14, 6, 6, 6, 5, 5, 7, 6, 9, 7, 18, 10, 12, 1, 9, 85, 69, 120, 46, 1, 0, 34), 640, 1024, 6, -1, 24, 0x7FF, mapSecWide = true, hiddenFlagBase = 500, hiddenIdWide = true),
         // Pokemon SoulGold (v1.2.1) (Alt 1).gba
-        0x5578ebeaL to AreaMapTables(0x095CC3A8L, 0x0L, listOf(67, 6, 9, 6, 6, 36, 11, 14, 6, 6, 6, 5, 5, 7, 6, 9, 7, 18, 10, 12, 1, 9, 85, 69, 120, 46, 1, 0, 34), 640, 1024, 6, -1, 24, 0x7FF, mapSecWide = true, hiddenFlagBase = 500, hiddenIdWide = true),
+        0x5578ebeaL to AreaMapTables(0x095CC3A8L, 0x0L, listOf(67, 6, 9, 6, 6, 36, 11, 14, 6, 6, 6, 5, 5, 7, 6, 9, 7, 18, 10, 12, 1, 9, 85, 69, 120, 46, 1, 0, 34), 640, 1024, 6, -1, 24, 0x7FF, mapSecWide = true),
         // Pokemon SoulGold (v1.2.1).gba
         0x601664c3L to AreaMapTables(0x095CC3A8L, 0x0L, listOf(67, 6, 9, 6, 6, 36, 11, 14, 6, 6, 6, 5, 5, 7, 6, 9, 7, 18, 10, 12, 1, 9, 85, 69, 120, 46, 1, 0, 34), 640, 1024, 6, -1, 24, 0x7FF, mapSecWide = true, hiddenFlagBase = 500, hiddenIdWide = true),
         // Pokemon Sword and Shield Ultimate Plus (v1.2.1.2) (Casual Patch).gba
@@ -239,7 +225,7 @@ val AREA_MAP_TABLES: Map<Long, AreaMapTables> by lazy {
         // Pokemon Sword and Shield Ultimate Plus (v1.2.1.2) (Performance Patch).gba
         0x7e38c5c5L to AreaMapTables(0x087B1010L, 0x0L, listOf(21, 123, 60, 67, 13, 17, 36, 24, 27, 21, 30, 14, 19, 21, 12, 4, 2, 2, 2, 1, 1, 3, 2, 3, 2, 3, 2, 1, 1, 1, 1, 7, 5, 5, 8, 29, 25, 23, 45, 43, 16, 2, 16, 1), 640, 640, 7, 26, 16, 0x3FF, hiddenFlagBase = 1000),
         // Pokemon Sword and Shield Ultimate Plus (v1.2.1.2).gba
-        0xd854eb09L to AreaMapTables(0x087B1010L, 0x0L, listOf(21, 123, 60, 67, 13, 17, 36, 24, 27, 21, 30, 14, 19, 21, 12, 4, 2, 2, 2, 1, 1, 3, 2, 3, 2, 3, 2, 1, 1, 1, 1, 7, 5, 5, 8, 29, 25, 23, 45, 43, 16, 2, 16, 1), 640, 640, 7, 26, 16, 0x3FF, hiddenFlagBase = 1000),
+        0xd854eb09L to AreaMapTables(0x087B1010L, 0x0L, listOf(21, 123, 60, 67, 13, 17, 36, 24, 27, 21, 30, 14, 19, 21, 12, 4, 2, 2, 2, 1, 1, 3, 2, 3, 2, 3, 2, 1, 1, 1, 1, 7, 5, 5, 8, 29, 25, 23, 45, 43, 16, 2, 16, 1), 640, 640, 7, 26, 16, 0x3FF),
         // Pokemon Too Many Types 2 (v1.5.2).gba
         0xd25fbcccL to AreaMapTables(0x09047730L, 0x0L, listOf(61, 5, 5, 6, 7, 8, 9, 11, 7, 14, 8, 17, 11, 25, 13, 15, 15, 2, 2, 2, 3, 1, 1, 1, 110, 61, 90, 2, 1, 13, 1, 1, 3, 1, 4), 512, 512, 6, -1, 16, 0x3FF, hiddenFlagBase = 500, hiddenIdWide = true),
         // Pokemon Ultra Violet (v1.22).gba
